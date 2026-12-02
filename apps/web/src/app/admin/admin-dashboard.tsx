@@ -12,6 +12,7 @@ import MarketSettingsModule from "./market-settings-module";
 import ActivityModule from "./activity-module";
 import PublishingModule from "./publishing-module";
 import SecurityModule from "./security-module";
+import AdminGeo from "./admin-geo";
 import { adminText, overviewText, type AdminLocale } from "./admin-i18n";
 import { AdminLocaleProvider } from "./admin-locale";
 import { AdminCollapseToggle, AdminThemeToggle } from "./admin-chrome";
@@ -436,6 +437,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
           />
           <div className="topbar-actions">
             <button className="tb-cta" onClick={openPages} title={t.ui.newContent}><Icon name="plus" size={16} /><span>{t.ui.newContent}</span></button>
+            <AdminGeo />
             <AdminBell onNavigate={(key) => selectSection(key as SectionKey)} />
             <button className="icon-button tb-ext" aria-label={t.ui.previewSite} title={t.ui.previewSite} onClick={() => window.open("/", "_blank", "noopener,noreferrer")}><Icon name="external" size={16} /></button>
             <AdminThemeToggle />

@@ -24,6 +24,8 @@ class ClientContext
             'country' => self::country($request->header('X-Client-Country')),
             'region' => self::text($request->header('X-Client-Region')),
             'city' => self::text($request->header('X-Client-City')),
+            'lat' => self::coord($request->header('X-Client-Lat'), 90),
+            'lng' => self::coord($request->header('X-Client-Lng'), 180),
         ];
     }
 
@@ -87,6 +89,14 @@ class ClientContext
         $value = strtoupper(trim((string) $value));
 
         return preg_match('/^[A-Z]{2}$/', $value) ? $value : null;
+    }
+
+    private static function coord(?string $value, int $limit): ?float
+    {
+        if ($value === null || ! is_numeric($value)) return null;
+        $number = round((float) $value, 4);
+
+        return abs($number) <= $limit ? $number : null;
     }
 
     private static function text(?string $value): ?string

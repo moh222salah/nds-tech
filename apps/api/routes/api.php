@@ -44,6 +44,7 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/security', [\App\Http\Controllers\Api\SecurityController::class, 'overview']);
+        Route::post('/auth/location', [\App\Http\Controllers\Api\SecurityController::class, 'location'])->middleware('throttle:20,1');
         Route::delete('/auth/sessions', [\App\Http\Controllers\Api\SecurityController::class, 'revokeOthers']);
         Route::delete('/auth/sessions/{token}', [\App\Http\Controllers\Api\SecurityController::class, 'revoke'])->whereNumber('token');
         Route::middleware('throttle:mfa')->group(function (): void {

@@ -108,6 +108,7 @@ class AuthController extends Controller
         $meta = array_filter([
             'browser' => $c['browser'] ?? null, 'os' => $c['os'] ?? null, 'device' => $c['device'] ?? null,
             'ip' => $c['ip'] ?? null, 'city' => $c['city'] ?? null, 'country' => $c['country'] ?? null,
+            'lat' => $c['lat'] ?? null, 'lng' => $c['lng'] ?? null,
         ]);
         if (! isset($meta['browser']) && ! isset($meta['os'])) return mb_substr($fallback, 0, 100);
         $json = json_encode($meta, JSON_UNESCAPED_UNICODE);

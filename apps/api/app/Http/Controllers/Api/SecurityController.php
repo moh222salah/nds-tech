@@ -37,6 +37,9 @@ class SecurityController extends Controller
                     'ip' => $meta['ip'] ?? null,
                     'city' => $meta['city'] ?? null,
                     'country' => $meta['country'] ?? null,
+                    'lat' => $meta['lat'] ?? null,
+                    'gps' => $meta['gps'] ?? null,
+                    'lng' => $meta['lng'] ?? null,
                     'created_at' => $token->created_at,
                     'last_used_at' => $token->last_used_at,
                     'expires_at' => $lifetime > 0 ? $token->created_at?->copy()->addMinutes($lifetime) : null,
@@ -59,7 +62,7 @@ class SecurityController extends Controller
             'password_changed_at' => $own()->where('action', 'PASSWORD_CHANGED')->latest('created_at')->first()?->created_at,
         ];
 
-        $events = $own()->whereIn('action', self::EVENTS)->latest('created_at')->limit(12)->get()
+        $events = $own()->whereIn('action', self::EVENTS)->latest('created_at')->limit(30)->get()
             ->map(function (ActivityLog $log) {
                 $client = $log->metadata['client'] ?? [];
 
@@ -72,9 +75,50 @@ class SecurityController extends Controller
                     'device' => $client['device'] ?? null,
                     'city' => $client['city'] ?? null,
                     'country' => $client['country'] ?? null,
+                    'lat' => $client['lat'] ?? null,
+                    'gps' => $client['gps'] ?? null,
+                    'lng' => $client['lng'] ?? null,
                     'created_at' => $log->created_at,
                 ];
             })->values();
+
+        $devices = $own()->where('action', 'LOGIN')->latest('created_at')->limit(300)->get()
+            ->map(function (ActivityLog $log) {
+                $c = $log->metadata['client'] ?? [];
+
+                return [
+                    'browser' => $c['browser'] ?? null,
+                    'os' => $c['os'] ?? null,
+                    'device' => $c['device'] ?? null,
+                    'ip' => $c['ip'] ?? ($log->metadata['ip'] ?? null),
+                    'city' => $c['city'] ?? null,
+                    'country' => $c['country'] ?? null,
+                    'lat' => $c['lat'] ?? null,
+                    'gps' => $c['gps'] ?? null,
+                    'lng' => $c['lng'] ?? null,
+                    'at' => $log->created_at,
+                ];
+            })
+            ->filter(fn (array $row) => $row['browser'] || $row['os'])
+            ->groupBy(fn (array $row) => implode('|', [$row['browser'], $row['os'], $row['ip']]))
+            ->map(function ($rows) {
+                $row = $rows->first();
+
+                return [
+                    'browser' => $row['browser'],
+                    'os' => $row['os'],
+                    'device' => $row['device'],
+                    'ip' => $row['ip'],
+                    'city' => $row['city'],
+                    'country' => $row['country'],
+                    'lat' => $row['lat'],
+                    'gps' => $rows->pluck('gps')->filter()->first(),
+                    'lng' => $row['lng'],
+                    'last_login_at' => $row['at'],
+                    'logins' => $rows->count(),
+                ];
+            })
+            ->take(15)->values();
 
         return response()->json(['data' => [
             'mfa_enabled' => $user->hasMfa(),
@@ -82,7 +126,55 @@ class SecurityController extends Controller
             'sessions' => $sessions,
             'events' => $events,
             'stats' => $stats,
+            'devices' => $devices,
         ]]);
+    }
+
+    /** Real device position (browser geolocation) for the current session and its sign-in event. */
+    public function location(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'lat' => ['required', 'numeric', 'between:-90,90'],
+            'lng' => ['required', 'numeric', 'between:-180,180'],
+            'accuracy' => ['nullable', 'numeric', 'min:0', 'max:100000'],
+        ]);
+        $user = $request->user();
+        $gps = [
+            'lat' => round((float) $data['lat'], 6),
+            'lng' => round((float) $data['lng'], 6),
+            'acc' => (int) round((float) ($data['accuracy'] ?? 0)),
+        ];
+
+        $token = $user->currentAccessToken();
+        $meta = json_decode((string) $token->name, true);
+        $meta = is_array($meta) ? $meta : [];
+        $meta['gps'] = $gps;
+        $json = json_encode($meta, JSON_UNESCAPED_UNICODE);
+        foreach (['lat', 'lng', 'city'] as $drop) {
+            if ($json !== false && mb_strlen($json) <= 250) break;
+            unset($meta[$drop]);
+            $json = json_encode($meta, JSON_UNESCAPED_UNICODE);
+        }
+        if ($json !== false && mb_strlen($json) <= 250) {
+            $token->forceFill(['name' => $json])->save();
+        }
+
+        $created = $token->created_at;
+        if ($created) {
+            $log = ActivityLog::query()
+                ->where('subject_type', 'users')->where('subject_id', (string) $user->id)->where('action', 'LOGIN')
+                ->where('created_at', '<=', $created->copy()->addSeconds(10))
+                ->where('created_at', '>=', $created->copy()->subMinutes(2))
+                ->latest('created_at')->first();
+            if ($log) {
+                $m = $log->metadata ?? [];
+                $m['client']['gps'] = $gps;
+                $log->metadata = $m;
+                $log->save();
+            }
+        }
+
+        return response()->json(['data' => ['gps' => $gps]]);
     }
 
     public function password(Request $request): JsonResponse

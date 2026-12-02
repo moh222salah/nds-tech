@@ -40,7 +40,9 @@ function clientContextFrom(source: HeaderReader): Record<string, string> {
   const geo: Array<[string, string]> = [
     ["x-vercel-ip-country", "X-Client-Country"],
     ["x-vercel-ip-country-region", "X-Client-Region"],
-    ["x-vercel-ip-city", "X-Client-City"]
+    ["x-vercel-ip-city", "X-Client-City"],
+    ["x-vercel-ip-latitude", "X-Client-Lat"],
+    ["x-vercel-ip-longitude", "X-Client-Lng"]
   ];
   for (const [from, to] of geo) {
     const value = source.get(from);

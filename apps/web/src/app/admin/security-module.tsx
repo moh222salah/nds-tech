@@ -5,10 +5,12 @@ import QRCode from "qrcode";
 import { getAdminLocale } from "./admin-tr";
 import "./admin-security.css";
 
-type Session = { id: number; label: string | null; browser: string | null; os: string | null; device: string | null; ip: string | null; city: string | null; country: string | null; created_at: string; last_used_at: string | null; expires_at: string | null; current: boolean };
-type SecEvent = { id: number; action: string; ip: string | null; browser: string | null; os: string | null; device: string | null; city: string | null; country: string | null; created_at: string };
+type Session = { id: number; label: string | null; browser: string | null; os: string | null; device: string | null; ip: string | null; city: string | null; country: string | null; created_at: string; last_used_at: string | null; expires_at: string | null; lat?: number | null; lng?: number | null; gps?: Gps | null; current: boolean };
+type SecEvent = { id: number; action: string; ip: string | null; browser: string | null; os: string | null; device: string | null; city: string | null; country: string | null; lat?: number | null; lng?: number | null; gps?: Gps | null; created_at: string };
 type Stats = { logins_30d: number; failed_30d: number; failed_7d: number; ips_30d: number; last_failed_at: string | null; password_changed_at: string | null };
-type Overview = { mfa_enabled: boolean; recovery_remaining: number; sessions: Session[]; events: SecEvent[]; stats: Stats };
+type PastDevice = { browser: string | null; os: string | null; device: string | null; ip: string | null; city: string | null; country: string | null; last_login_at: string; logins: number; lat?: number | null; lng?: number | null; gps?: Gps | null };
+type Overview = { mfa_enabled: boolean; recovery_remaining: number; sessions: Session[]; events: SecEvent[]; stats: Stats; devices?: PastDevice[] };
+type Gps = { lat: number; lng: number; acc: number };
 type Notice = { kind: "ok" | "bad"; text: string };
 
 const EVENT_TEXT: Record<string, [string, string]> = {
@@ -256,6 +258,13 @@ export default function SecurityModule() {
   if (!data) return <section className="sec"><div className="sec-card sec-empty">{t("جارٍ التحميل...", "Loading...")}</div></section>;
 
   return <section className="sec">
+    <div className="sec-kpis">
+      <div className="sec-kpi"><span>{t("جلسات نشطة", "Active sessions")}</span><strong>{data.sessions.length}</strong><small>{nextExpiry ? t("أقرب انتهاء ", "Next expiry ") + relTime(new Date(nextExpiry).toISOString(), lang) : "—"}</small></div>
+      <div className="sec-kpi gold"><span>{t("تسجيلات الدخول (30 يومًا)", "Sign-ins (30 days)")}</span><strong>{data.stats.logins_30d}</strong><small>{lastLogin ? t("آخر دخول ", "Last ") + relTime(lastLogin.created_at, lang) : "—"}</small></div>
+      <div className={"sec-kpi" + (data.stats.failed_7d > 0 ? " bad" : "")}><span>{t("محاولات فاشلة (7 أيام)", "Failed attempts (7 days)")}</span><strong>{data.stats.failed_7d}</strong><small>{data.stats.last_failed_at ? t("آخرها ", "Last ") + relTime(data.stats.last_failed_at, lang) : t("لا شيء مسجل", "None recorded")}</small></div>
+      <div className="sec-kpi"><span>{t("عناوين IP مختلفة (30 يومًا)", "Distinct IPs (30 days)")}</span><strong>{data.stats.ips_30d}</strong><small>{t("من محاولات الدخول", "from sign-in attempts")}</small></div>
+    </div>
+
     {notice && <div className={"sec-notice " + notice.kind} role="status">{notice.text}</div>}
 
     {codes.length > 0 && <div className="sec-card">
@@ -323,77 +332,6 @@ export default function SecurityModule() {
         </>}
       </form>}
     </div>
-    </div>
-
-    <div className="sec-kpis">
-      <div className="sec-kpi"><span>{t("جلسات نشطة", "Active sessions")}</span><strong>{data.sessions.length}</strong><small>{nextExpiry ? t("أقرب انتهاء ", "Next expiry ") + relTime(new Date(nextExpiry).toISOString(), lang) : "—"}</small></div>
-      <div className="sec-kpi gold"><span>{t("تسجيلات الدخول (30 يومًا)", "Sign-ins (30 days)")}</span><strong>{data.stats.logins_30d}</strong><small>{lastLogin ? t("آخر دخول ", "Last ") + relTime(lastLogin.created_at, lang) : "—"}</small></div>
-      <div className={"sec-kpi" + (data.stats.failed_7d > 0 ? " bad" : "")}><span>{t("محاولات فاشلة (7 أيام)", "Failed attempts (7 days)")}</span><strong>{data.stats.failed_7d}</strong><small>{data.stats.last_failed_at ? t("آخرها ", "Last ") + relTime(data.stats.last_failed_at, lang) : t("لا شيء مسجل", "None recorded")}</small></div>
-      <div className="sec-kpi"><span>{t("عناوين IP مختلفة (30 يومًا)", "Distinct IPs (30 days)")}</span><strong>{data.stats.ips_30d}</strong><small>{t("من محاولات الدخول", "from sign-in attempts")}</small></div>
-    </div>
-
-    <div className="sec-duo">
-      <div className="sec-card sec-panel">
-        <div className="sec-head"><h3>{t("الجلسات النشطة", "Active sessions")}<em className="sec-count">{data.sessions.length}</em></h3>{others > 0 && <button type="button" className="sec-btn danger sm" disabled={busy === "so"} onClick={() => void endOthers()}>{t("إنهاء كل الجلسات الأخرى", "End all other sessions")}</button>}</div>
-        <div className="sec-scroll">{data.sessions.length === 0 ? <p className="sec-empty">—</p> : data.sessions.map((session) => {
-          const where = placeOf(session.city, session.country, session.ip, en);
-          const fresh = session.last_used_at ? Date.now() - new Date(session.last_used_at).getTime() < 300000 : false;
-          const started = new Date(session.created_at).getTime();
-          const ends = session.expires_at ? new Date(session.expires_at).getTime() : 0;
-          const pct = ends > started ? Math.max(0, Math.min(100, Math.round(((ends - Date.now()) / (ends - started)) * 100))) : 0;
-          const title = [session.browser, session.os].filter(Boolean).join(" · ");
-          const kind = session.device ?? "";
-          return <article key={session.id} className={"sec-ses" + (session.current ? " now" : "")}>
-            <div className="sec-ses-top">
-              <span className="sec-dev"><Glyph d={DEVICE_PATH[kind] ?? DEVICE_PATH.desktop} /></span>
-              <div className="sec-ses-main">
-                <strong>{title || t("جلسة بدون تفاصيل الجهاز", "Session without device details")}</strong>
-                <div className="sec-badges">
-                  {session.current && <span className="sec-badge ok">{t("هذه الجلسة", "This session")}</span>}
-                  {fresh && <span className="sec-badge live"><i />{t("نشطة الآن", "Active now")}</span>}
-                  {DEVICES[kind] && <span className="sec-badge">{DEVICES[kind][en ? 1 : 0]}</span>}
-                </div>
-              </div>
-              {!session.current && <button type="button" className="sec-btn danger sm" disabled={busy === "s" + session.id} onClick={() => void endSession(session.id)}>{t("إنهاء", "End")}</button>}
-            </div>
-            <div className="sec-meta">
-              <div><span>{t("عنوان IP", "IP address")}</span><b>{session.ip ? <span className="sec-ip" dir="ltr">{session.ip}</span> : "—"}</b></div>
-              <div><span>{t("الموقع", "Location")}</span><b>{where ? <>{where.code ? <span className="sec-cc">{where.code}</span> : null}{where.text}</> : "—"}</b></div>
-              <div><span>{t("بدأت", "Started")}</span><b>{relTime(session.created_at, lang)}</b><small>{fmt(session.created_at)}</small></div>
-              <div><span>{t("آخر نشاط", "Last active")}</span><b>{relTime(session.last_used_at, lang)}</b><small>{fmt(session.last_used_at)}</small></div>
-            </div>
-            {session.expires_at && <div className="sec-life"><div><span>{t("تنتهي الجلسة ", "Expires ") + relTime(session.expires_at, lang)}</span><em>{pct}%</em></div><i><b style={{ width: pct + "%" }} /></i></div>}
-            {!session.browser && !session.os && <p className="sec-note">{t("جلسة سُجّلت قبل تتبع تفاصيل الجهاز، فلا تتوفر بياناتها.", "Created before device details were tracked, so none are available.")}</p>}
-          </article>;
-        })}</div>
-      </div>
-
-      <div className="sec-card sec-panel">
-        <div className="sec-head"><h3>{t("آخر أحداث الحساب", "Recent account activity")}<em className="sec-count">{data.events.length}</em></h3><span className="sec-chip on">{t("مباشر", "Live")}</span></div>
-        <div className="sec-scroll">{data.events.length === 0 ? <p className="sec-empty">{t("لا أحداث مسجلة بعد.", "No events yet.")}</p> : <ol className="sec-tl">{data.events.map((event, index) => {
-          const style = EVENT_STYLE[event.action] ?? OTHER_EVENT;
-          const bad = event.action === "LOGIN_FAILED";
-          const where = placeOf(event.city, event.country, event.ip, en);
-          const device = [event.browser, event.os].filter(Boolean).join(" · ");
-          const showDay = index === 0 || dayKey(event.created_at) !== dayKey(data.events[index - 1].created_at);
-          return <li key={event.id}>
-            {showDay && <div className="sec-day">{dayText(event.created_at)}</div>}
-            <div className="sec-ev">
-              <span className={"sec-node n-" + style.tone}><Glyph d={style.path} /></span>
-              <div className={"sec-ev-card" + (bad ? " bad" : "")}>
-                <div className="sec-ev-head"><strong>{EVENT_TEXT[event.action] ? EVENT_TEXT[event.action][en ? 1 : 0] : event.action}</strong><span className={"sec-res " + (bad ? "bad" : "ok")}>{bad ? t("فشل", "Failed") : t("نجاح", "Success")}</span></div>
-                <div className="sec-ev-meta">
-                  {device && <span className="sec-ev-dev"><Glyph d={DEVICE_PATH[event.device ?? ""] ?? DEVICE_PATH.desktop} />{device}</span>}
-                  {event.ip && <span className="sec-ip" dir="ltr">{event.ip}</span>}
-                  {where && <span className="sec-where">{where.code ? <span className="sec-cc">{where.code}</span> : null}{where.text}</span>}
-                  {!device && !event.ip && !where && <span className="sec-muted">{t("لا تتوفر تفاصيل (حدث قديم)", "No details (older event)")}</span>}
-                </div>
-                <div className="sec-ev-time"><b>{relTime(event.created_at, lang)}</b> · {fmt(event.created_at)}</div>
-              </div>
-            </div>
-          </li>;
-        })}</ol>}</div>
-      </div>
     </div>
   </section>;
 }
