@@ -21,12 +21,12 @@ class SecurityController extends Controller
     {
         $user = $request->user();
         $current = $user->currentAccessToken()?->getKey();
+        $lifetime = (int) config('sanctum.expiration');
 
         $sessions = $this->liveTokens($user)->orderByDesc('last_used_at')->orderByDesc('id')->limit(20)->get()
-            ->map(function ($token) use ($current) {
+            ->map(function ($token) use ($current, $lifetime) {
                 $meta = json_decode((string) $token->name, true);
                 $meta = is_array($meta) ? $meta : [];
-                $place = trim(implode(', ', array_filter([$meta['city'] ?? null, $meta['country'] ?? null])));
 
                 return [
                     'id' => $token->id,
@@ -35,21 +35,33 @@ class SecurityController extends Controller
                     'os' => $meta['os'] ?? null,
                     'device' => $meta['device'] ?? null,
                     'ip' => $meta['ip'] ?? null,
-                    'place' => $place !== '' ? $place : null,
+                    'city' => $meta['city'] ?? null,
+                    'country' => $meta['country'] ?? null,
                     'created_at' => $token->created_at,
                     'last_used_at' => $token->last_used_at,
+                    'expires_at' => $lifetime > 0 ? $token->created_at?->copy()->addMinutes($lifetime) : null,
                     'current' => $token->getKey() === $current,
                 ];
             })->values();
 
-        $events = ActivityLog::query()
-            ->where('subject_type', 'users')
-            ->where('subject_id', (string) $user->id)
-            ->whereIn('action', self::EVENTS)
-            ->latest('created_at')->limit(10)->get()
+        $own = fn () => ActivityLog::query()->where('subject_type', 'users')->where('subject_id', (string) $user->id);
+        $week = now()->subDays(7);
+        $recent = $own()->whereIn('action', self::EVENTS)->where('created_at', '>=', now()->subDays(30))->latest('created_at')->limit(300)->get();
+        $attempts = $recent->whereIn('action', ['LOGIN', 'LOGIN_FAILED']);
+        $failed = $recent->where('action', 'LOGIN_FAILED');
+
+        $stats = [
+            'logins_30d' => $recent->where('action', 'LOGIN')->count(),
+            'failed_30d' => $failed->count(),
+            'failed_7d' => $failed->filter(fn (ActivityLog $log) => $log->created_at >= $week)->count(),
+            'ips_30d' => $attempts->map(fn (ActivityLog $log) => $log->metadata['client']['ip'] ?? $log->metadata['ip'] ?? null)->filter()->unique()->count(),
+            'last_failed_at' => $failed->first()?->created_at,
+            'password_changed_at' => $own()->where('action', 'PASSWORD_CHANGED')->latest('created_at')->first()?->created_at,
+        ];
+
+        $events = $own()->whereIn('action', self::EVENTS)->latest('created_at')->limit(12)->get()
             ->map(function (ActivityLog $log) {
                 $client = $log->metadata['client'] ?? [];
-                $place = trim(implode(', ', array_filter([$client['city'] ?? null, $client['country'] ?? null])));
 
                 return [
                     'id' => $log->id,
@@ -57,7 +69,9 @@ class SecurityController extends Controller
                     'ip' => $client['ip'] ?? ($log->metadata['ip'] ?? null),
                     'browser' => $client['browser'] ?? null,
                     'os' => $client['os'] ?? null,
-                    'place' => $place !== '' ? $place : null,
+                    'device' => $client['device'] ?? null,
+                    'city' => $client['city'] ?? null,
+                    'country' => $client['country'] ?? null,
                     'created_at' => $log->created_at,
                 ];
             })->values();
@@ -67,6 +81,7 @@ class SecurityController extends Controller
             'recovery_remaining' => $user->hasMfa() ? count($user->mfa_recovery_codes ?? []) : 0,
             'sessions' => $sessions,
             'events' => $events,
+            'stats' => $stats,
         ]]);
     }
 

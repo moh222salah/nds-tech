@@ -16,7 +16,8 @@ class ClientContext
         $agent = mb_substr((string) ($request->header('X-Client-User-Agent') ?: $request->userAgent() ?: ''), 0, 300);
 
         return [
-            'ip' => $request->ip(),
+            'ip' => self::clientIp($request),
+            'chain' => mb_substr((string) $request->header('X-Forwarded-For'), 0, 120) ?: null,
             'device' => self::device($agent),
             'os' => self::os($agent),
             'browser' => self::browser($agent),
@@ -24,6 +25,25 @@ class ClientContext
             'region' => self::text($request->header('X-Client-Region')),
             'city' => self::text($request->header('X-Client-City')),
         ];
+    }
+
+    /**
+     * The visitor's address. Behind our own funnel the last X-Forwarded-For entry is the hosting platform's server
+     * (appended by the proxy); the entry before it is the one our web app forwarded, i.e. the real visitor.
+     */
+    private static function clientIp(Request $request): ?string
+    {
+        $remote = (string) $request->server('REMOTE_ADDR');
+        $viaOurProxy = $remote !== '' && filter_var($remote, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false;
+        if ($viaOurProxy) {
+            $chain = array_values(array_filter(
+                array_map('trim', explode(',', (string) $request->header('X-Forwarded-For'))),
+                fn (string $value) => filter_var($value, FILTER_VALIDATE_IP) !== false
+            ));
+            if (count($chain) >= 2) return $chain[count($chain) - 2];
+        }
+
+        return $request->ip();
     }
 
     private static function device(string $agent): ?string
