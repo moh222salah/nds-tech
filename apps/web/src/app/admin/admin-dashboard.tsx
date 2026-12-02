@@ -437,7 +437,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
           <div className="topbar-actions">
             <button className="tb-cta" onClick={openPages} title={t.ui.newContent}><Icon name="plus" size={16} /><span>{t.ui.newContent}</span></button>
             <AdminBell onNavigate={(key) => selectSection(key as SectionKey)} />
-            <button className="icon-button" aria-label={t.ui.previewSite} title={t.ui.previewSite} onClick={() => window.open("/", "_blank", "noopener,noreferrer")}><Icon name="external" size={16} /></button>
+            <button className="icon-button tb-ext" aria-label={t.ui.previewSite} title={t.ui.previewSite} onClick={() => window.open("/", "_blank", "noopener,noreferrer")}><Icon name="external" size={16} /></button>
             <AdminThemeToggle />
             <button className="icon-button lang-button" onClick={switchLocale} aria-label={t.ui.switchLang} title={t.ui.switchLang}><Icon name="globe" size={16} /><b>{locale === "ar" ? "EN" : "ع"}</b></button>
             <div className="topbar-divider" />

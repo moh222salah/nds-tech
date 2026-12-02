@@ -265,7 +265,7 @@ main.admin-shell[dir=rtl] .ov-grow{transform-origin:right}
   .ov-hero{grid-template-columns:minmax(0,1fr);padding:22px}
   .ov-row.c{grid-template-columns:minmax(0,1fr)}
   .ov-flow li:not(:last-child)::after{display:none}
-  html body main.admin-shell .admin-topbar{grid-template-columns:minmax(0,1fr) auto auto;padding:0 14px;gap:8px}
+  html body main.admin-shell .admin-topbar{grid-template-columns:minmax(0,1fr) auto auto;padding:0 10px;gap:6px}
   .ov-search{justify-self:end;width:auto}
   .ov-search-toggle{display:inline-grid!important}
   .ov-search-box{display:none}
@@ -274,6 +274,13 @@ main.admin-shell[dir=rtl] .ov-grow{transform-origin:right}
   .ov-search.is-mobile-open .ov-search-box{display:flex}
   .tb-crumb strong{font-size:13px}
   .topbar-divider{display:none!important}
+  html body main.admin-shell .admin-topbar .topbar-start{gap:6px;min-width:0}
+  html body main.admin-shell .admin-topbar .topbar-actions{gap:4px}
+  html body main.admin-shell .admin-topbar .tb-user{gap:4px}
+  html body main.admin-shell .admin-topbar .tb-ext,html body main.admin-shell .admin-topbar .tb-user .profile-avatar,.tb-crumb-ic{display:none}
+  html body main.admin-shell .mobile-menu{flex:none}
+  .tb-crumb>div{min-width:0}
+  .tb-crumb strong{overflow:hidden;text-overflow:ellipsis}
 }
 
 /* ---------- night mode (invert layer) ---------- */
