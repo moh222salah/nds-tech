@@ -3,6 +3,11 @@ import type { AdminLocale } from "./admin-i18n";
 
 let current: AdminLocale = "ar";
 
+/** The language the admin is currently rendered in. */
+export function getAdminLocale(): AdminLocale {
+  return current;
+}
+
 /** Called once per render by AdminDashboard so every module translates in the same language. */
 export function setAdminLocale(locale: AdminLocale) {
   current = locale;

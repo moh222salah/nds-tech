@@ -69,6 +69,23 @@ class MfaController extends Controller
         return response()->json(['message' => 'Two-step verification is off.']);
     }
 
+    public function recovery(Request $request): JsonResponse
+    {
+        $validated = $request->validate(['code' => ['required', 'string', 'max:32']]);
+        $user = $this->confirmPassword($request);
+        abort_unless($user->hasMfa(), 409, 'Two-step verification is off.');
+
+        if (! Mfa::attempt($user, trim($validated['code']))) {
+            throw ValidationException::withMessages(['code' => ['The verification code is invalid.']]);
+        }
+
+        [$codes, $hashes] = Mfa::recoveryCodes();
+        $user->forceFill(['mfa_recovery_codes' => $hashes])->save();
+        $this->log($request, $user, 'RECOVERY_CODES_RENEWED');
+
+        return response()->json(['data' => ['recovery_codes' => $codes]]);
+    }
+
     private function confirmPassword(Request $request): User
     {
         $validated = $request->validate(['password' => ['required', 'string', 'max:255']]);
@@ -88,7 +105,7 @@ class MfaController extends Controller
             'subject_type' => 'users',
             'subject_id' => (string) $user->id,
             'description' => $action.' '.$user->email,
-            'metadata' => ['ip' => $request->ip()],
+            'metadata' => ['ip' => $request->ip(), 'client' => \App\Support\ClientContext::capture($request)],
             'created_at' => now(),
         ]);
     }

@@ -99,7 +99,7 @@ export default function AdminSearch({ items, onSelect }: { items: NavItem[]; onS
   useEffect(() => {
     const focusSearch = () => { setMobile(true); setOpen(true); void ensure(); window.setTimeout(() => input.current?.focus(), 30); };
     const onKey = (event: KeyboardEvent) => {
-      const key = event.key.toLowerCase();
+      const key = (event.key ?? "").toLowerCase();
       const target = event.target as HTMLElement | null;
       const typing = Boolean(target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)));
       if ((event.ctrlKey || event.metaKey) && key === "k") { event.preventDefault(); focusSearch(); }

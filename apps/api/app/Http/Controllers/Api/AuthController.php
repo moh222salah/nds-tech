@@ -55,7 +55,7 @@ class AuthController extends Controller
 
         $this->logAuthentication($request, 'LOGIN', $user, $credentials['email']);
 
-        $token = $user->createToken($credentials['device_name'] ?? 'nds-admin')->plainTextToken;
+        $token = $user->createToken($this->tokenName($request, $credentials['device_name'] ?? 'nds-admin'))->plainTextToken;
 
         return response()->json([
             'token_type' => 'Bearer',
@@ -101,6 +101,20 @@ class AuthController extends Controller
         return response()->json(['message' => 'Signed out successfully.']);
     }
 
+    /** Session label shown in Account security: browser, OS, IP and place as JSON (no schema change). */
+    private function tokenName(Request $request, string $fallback): string
+    {
+        $c = \App\Support\ClientContext::capture($request);
+        $meta = array_filter([
+            'browser' => $c['browser'] ?? null, 'os' => $c['os'] ?? null, 'device' => $c['device'] ?? null,
+            'ip' => $c['ip'] ?? null, 'city' => $c['city'] ?? null, 'country' => $c['country'] ?? null,
+        ]);
+        if (! isset($meta['browser']) && ! isset($meta['os'])) return mb_substr($fallback, 0, 100);
+        $json = json_encode($meta, JSON_UNESCAPED_UNICODE);
+
+        return $json !== false && mb_strlen($json) <= 250 ? $json : mb_substr($fallback, 0, 100);
+    }
+
     private function logAuthentication(Request $request, string $action, ?User $user, string $email): void
     {
         ActivityLog::query()->create([
@@ -109,7 +123,7 @@ class AuthController extends Controller
             'subject_type' => 'users',
             'subject_id' => $user ? (string) $user->id : null,
             'description' => mb_substr($action.' '.$email, 0, 500),
-            'metadata' => ['ip' => $request->ip()],
+            'metadata' => ['ip' => $request->ip(), 'client' => \App\Support\ClientContext::capture($request)],
             'created_at' => now(),
         ]);
     }

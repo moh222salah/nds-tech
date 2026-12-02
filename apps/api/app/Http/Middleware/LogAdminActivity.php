@@ -30,6 +30,7 @@ class LogAdminActivity
                 'metadata' => [
                     'status_code' => $response->getStatusCode(),
                     'parameters' => $parameters,
+                    'client' => \App\Support\ClientContext::capture($request),
                 ],
                 'created_at' => now(),
             ]);

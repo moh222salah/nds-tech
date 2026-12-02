@@ -43,10 +43,15 @@ Route::prefix('v1')->group(function (): void {
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
+        Route::get('/auth/security', [\App\Http\Controllers\Api\SecurityController::class, 'overview']);
+        Route::delete('/auth/sessions', [\App\Http\Controllers\Api\SecurityController::class, 'revokeOthers']);
+        Route::delete('/auth/sessions/{token}', [\App\Http\Controllers\Api\SecurityController::class, 'revoke'])->whereNumber('token');
         Route::middleware('throttle:mfa')->group(function (): void {
             Route::post('/auth/mfa/setup', [MfaController::class, 'setup']);
             Route::post('/auth/mfa/confirm', [MfaController::class, 'confirm']);
             Route::post('/auth/mfa/disable', [MfaController::class, 'disable']);
+            Route::post('/auth/mfa/recovery', [MfaController::class, 'recovery']);
+            Route::post('/auth/password', [\App\Http\Controllers\Api\SecurityController::class, 'password']);
         });
 
         Route::prefix('admin')->middleware(LogAdminActivity::class)->group(function (): void {
