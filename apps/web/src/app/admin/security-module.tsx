@@ -269,6 +269,7 @@ export default function SecurityModule() {
       </div>
     </div>}
 
+    <div className="sec-main">
     <div className="sec-row">
       <div className="sec-card sec-score">
         <h3>{t("مؤشر أمان الحساب", "Account security level")}</h3>
@@ -321,6 +322,7 @@ export default function SecurityModule() {
           <div className="sec-actions"><button className="sec-btn" disabled={busy === "rc"}>{busy === "rc" ? t("جارٍ التنفيذ...", "Working...") : t("إصدار رموز جديدة", "Issue new codes")}</button></div>
         </>}
       </form>}
+    </div>
     </div>
 
     <div className="sec-kpis">

@@ -163,3 +163,14 @@
 .sec-row,.sec-row.even{align-items:start}
 .sec-form{align-content:start}
 .sec-row>.sec-score{align-self:stretch}
+
+/* ---- sec-layout: balanced two-column flow, equal-height panels ---- */
+.sec-main{columns:2;column-gap:16px}
+.sec-main .sec-row,.sec-main .sec-row.even{display:contents}
+.sec-main .sec-card{break-inside:avoid;margin-bottom:16px;box-sizing:border-box}
+.sec-main .sec-score{padding:22px 18px}
+.sec-duo{align-items:stretch}
+.sec-duo .sec-scroll{height:480px;max-height:none}
+@media (max-width:1000px){.sec-duo .sec-scroll{height:auto;max-height:520px}}
+@media (max-width:900px){.sec-main{columns:1}}
+@media (max-width:560px){.sec-duo .sec-scroll{max-height:none}}
