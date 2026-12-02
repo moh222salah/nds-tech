@@ -73,6 +73,13 @@ const sectionDescriptions: Record<SectionKey, string> = {
 
 export default function AdminDashboard({ userName, permissions, initialLocale = "ar" }: { userName: string; permissions: string[]; initialLocale?: AdminLocale }) {
   const [locale, setLocale] = useState<AdminLocale>(initialLocale);
+  const [hiddenSections, setHiddenSections] = useState<string[]>([]);
+  useEffect(() => {
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload) => { if (Array.isArray(payload?.data?.hidden_sections)) setHiddenSections(payload.data.hidden_sections); })
+      .catch(() => undefined);
+  }, []);
   setAdminLocale(locale);
   const t = adminText[locale];
   const [active, setActive] = useState<SectionKey>("overview");
@@ -115,9 +122,9 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
   const filteredNavigation = useMemo(
     () => navigation.filter((item) => {
       const requiredPermission = item.key === "overview" || item.key === "security" ? null : item.key === "leads" ? "leads.view" : item.key === "media" ? "media.view" : item.key === "users" ? "users.view" : item.key === "seo" ? "seo.view" : item.key === "markets" ? "settings.view" : item.key === "activity" ? "activity.view" : ["services", "industries", "projects", "news"].includes(item.key) ? "content.view" : "pages.view";
-      return (!requiredPermission || permissions.includes(requiredPermission)) && t.nav[item.key].toLowerCase().includes(search.trim().toLowerCase());
+      return (!requiredPermission || permissions.includes(requiredPermission)) && !hiddenSections.includes(item.key) && t.nav[item.key].toLowerCase().includes(search.trim().toLowerCase());
     }),
-    [search, permissions, locale]
+    [search, permissions, locale, hiddenSections]
   );
 
   const activeLabel = t.nav[active] ?? t.nav.overview;
@@ -240,7 +247,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
   function selectSection(key: SectionKey) {
     if (key !== "pages" && window.location.hash === "#appearance") { try { window.history.replaceState(null, "", window.location.pathname); } catch {} }
     const requiredPermission = key === "overview" || key === "security" ? null : key === "leads" ? "leads.view" : key === "media" ? "media.view" : key === "users" ? "users.view" : key === "seo" ? "seo.view" : key === "markets" ? "settings.view" : key === "activity" ? "activity.view" : ["services", "industries", "projects", "news"].includes(key) ? "content.view" : "pages.view";
-    if (requiredPermission && !permissions.includes(requiredPermission)) return;
+    if ((requiredPermission && !permissions.includes(requiredPermission)) || hiddenSections.includes(key)) return;
     setActive(key);
     setMenuOpen(false);
     setNotice("");

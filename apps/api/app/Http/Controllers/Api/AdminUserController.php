@@ -57,7 +57,7 @@ class AdminUserController extends Controller
             'markets.*' => ['required', 'string', 'in:sa,eg', 'distinct'],
         ]);
 
-        abort_unless($request->user()->hasPermission('users.assign_roles'), 403);
+        abort_unless($request->user()->isOwner(), 403, 'Only the owner account can create users and assign roles.');
         $this->ensureMayAssignSuperAdmin($request, $validated['role_ids']);
 
         $user = DB::transaction(function () use ($validated): User {
@@ -116,7 +116,7 @@ class AdminUserController extends Controller
         }
 
         if (array_key_exists('role_ids', $validated)) {
-            abort_unless($request->user()->hasPermission('users.assign_roles'), 403);
+            abort_unless($request->user()->isOwner(), 403, 'Only the owner account can change roles.');
             $this->ensureMayAssignSuperAdmin($request, $validated['role_ids']);
         }
 
@@ -167,6 +167,66 @@ class AdminUserController extends Controller
         });
 
         return response()->json(['data' => $this->serializeUser($user->fresh('roles:id,name,slug'))]);
+    }
+
+    public function access(Request $request, User $user): JsonResponse
+    {
+        abort_unless($request->user()->isOwner(), 403, 'Only the owner account can manage access.');
+
+        return response()->json(['data' => $this->accessPayload($user)]);
+    }
+
+    public function updateAccess(Request $request, User $user): JsonResponse
+    {
+        abort_unless($request->user()->isOwner(), 403, 'Only the owner account can manage access.');
+        abort_if($user->isOwner(), 422, 'The owner account cannot be modified.');
+        abort_unless(\Illuminate\Support\Facades\Schema::hasColumn('users', 'perm_grants'), 409, 'The access migration has not been run yet.');
+
+        $data = $request->validate([
+            'role_ids' => ['required', 'array', 'min:1'],
+            'role_ids.*' => ['integer', 'distinct', 'exists:roles,id'],
+            'grants' => ['present', 'array'],
+            'grants.*' => ['string', 'distinct', 'exists:permissions,slug'],
+            'denies' => ['present', 'array'],
+            'denies.*' => ['string', 'distinct', 'exists:permissions,slug'],
+            'hidden_sections' => ['present', 'array'],
+            'hidden_sections.*' => ['string', 'distinct', 'in:'.implode(',', $this->sectionKeys())],
+        ]);
+
+        $denies = array_values($data['denies']);
+        $grants = array_values(array_diff($data['grants'], $denies));
+        $hidden = array_values($data['hidden_sections']);
+
+        DB::transaction(function () use ($user, $data, $grants, $denies, $hidden): void {
+            $user->roles()->sync($data['role_ids']);
+            $user->forceFill([
+                'perm_grants' => $grants === [] ? null : json_encode($grants),
+                'perm_denies' => $denies === [] ? null : json_encode($denies),
+                'hidden_sections' => $hidden === [] ? null : json_encode($hidden),
+            ])->save();
+        });
+
+        return response()->json(['data' => $this->accessPayload($user->fresh())]);
+    }
+
+    /** Dashboard sections the owner may show or hide (overview and account security always stay visible). */
+    private function sectionKeys(): array
+    {
+        return ['pages', 'navigation', 'services', 'industries', 'projects', 'news', 'media', 'leads', 'seo', 'markets', 'users', 'publishing', 'activity'];
+    }
+
+    private function accessPayload(User $user): array
+    {
+        return [
+            'user' => ['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'is_owner' => $user->isOwner()],
+            'role_ids' => $user->roles()->pluck('roles.id')->values(),
+            'grants' => $user->overrideList('perm_grants'),
+            'denies' => $user->overrideList('perm_denies'),
+            'hidden_sections' => $user->overrideList('hidden_sections'),
+            'catalog' => \App\Models\Permission::query()->orderBy('module')->orderBy('slug')->get(['id', 'name', 'slug', 'module']),
+            'sections' => $this->sectionKeys(),
+            'ready' => \Illuminate\Support\Facades\Schema::hasColumn('users', 'perm_grants'),
+        ];
     }
 
     /** Listing every market is the same as no limit. */

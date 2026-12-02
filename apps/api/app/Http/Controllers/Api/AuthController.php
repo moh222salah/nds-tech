@@ -73,10 +73,7 @@ class AuthController extends Controller
         $user = $request->user();
 
         $user->load('roles.permissions');
-        $permissions = $user->roles
-            ->flatMap(fn ($role) => $role->permissions->pluck('slug'))
-            ->unique()
-            ->values();
+        $permissions = $user->effectivePermissions();
 
         return response()->json([
             'data' => [
@@ -90,6 +87,8 @@ class AuthController extends Controller
                     ->values(),
                 'markets' => $user->marketRestriction(),
                 'mfa_enabled' => $user->hasMfa(),
+                'is_owner' => $user->isOwner(),
+                'hidden_sections' => $user->isOwner() ? [] : $user->overrideList('hidden_sections'),
             ],
         ]);
     }

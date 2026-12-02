@@ -66,6 +66,7 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/redirects', [AdminRedirectController::class, 'store']);
             Route::patch('/redirects/{redirect}', [AdminRedirectController::class, 'update']);
             Route::delete('/redirects/{redirect}', [AdminRedirectController::class, 'destroy']);
+            Route::get('/seo/overview', [\App\Http\Controllers\Api\SeoController::class, 'overview']);
 
             Route::get('/pages', [AdminPageController::class, 'index']);
             Route::post('/pages', [AdminPageController::class, 'store']);
@@ -107,6 +108,8 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/users', [AdminUserController::class, 'store']);
             Route::patch('/users/{user}', [AdminUserController::class, 'update']);
             Route::get('/roles', [AdminUserController::class, 'roles']);
+            Route::get('/users/{user}/access', [AdminUserController::class, 'access'])->whereNumber('user');
+            Route::put('/users/{user}/access', [AdminUserController::class, 'updateAccess'])->whereNumber('user');
 
             Route::get('/leads', [AdminLeadController::class, 'index']);
             Route::get('/leads/{lead}', [AdminLeadController::class, 'show']);
