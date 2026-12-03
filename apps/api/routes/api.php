@@ -67,6 +67,7 @@ Route::prefix('v1')->group(function (): void {
             Route::patch('/redirects/{redirect}', [AdminRedirectController::class, 'update']);
             Route::delete('/redirects/{redirect}', [AdminRedirectController::class, 'destroy']);
             Route::get('/seo/overview', [\App\Http\Controllers\Api\SeoController::class, 'overview']);
+            Route::put('/seo/items/{source}/{id}', [\App\Http\Controllers\Api\SeoController::class, 'update'])->whereIn('source', ['page', 'content'])->whereNumber('id');
 
             Route::get('/pages', [AdminPageController::class, 'index']);
             Route::post('/pages', [AdminPageController::class, 'store']);

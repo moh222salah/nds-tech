@@ -4,6 +4,7 @@ import "./apps-v8.css";
 import type { LocaleCode, MarketCode } from "@/lib/content-api";
 import { about, compliance, faqs, impact, offices, salesEmail, stories } from "./home-content";
 import styles from "./home-sections.module.css";
+import type { Stored } from "@/lib/site-sections";
 import home from "./home.module.css";
 
 type Props = { market: MarketCode; locale: LocaleCode };
@@ -20,19 +21,20 @@ export function ImpactNumbers({ locale }: { locale: LocaleCode }) {
   );
 }
 
-export function About({ locale }: { locale: LocaleCode }) {
+export function About({ locale, content }: { locale: LocaleCode; content?: Stored }) {
+  const items = [about.vision, about.mission].map((item, i) => ({ title: content?.items?.[i]?.title || item.label[locale], text: content?.items?.[i]?.body || item.text[locale] }));
   return (
     <section className={styles.about} id="about" aria-labelledby="about-title">
       <div className={home.sectionHead} data-reveal>
-        <p className={home.kicker}>{about.eyebrow[locale]}</p>
-        <h2 id="about-title">{about.title[locale]}</h2>
-        <p className={styles.text}>{about.body[locale]}</p>
+        <p className={home.kicker}>{content?.eyebrow || about.eyebrow[locale]}</p>
+        <h2 id="about-title">{content?.title || about.title[locale]}</h2>
+        <p className={styles.text}>{content?.body || about.body[locale]}</p>
       </div>
       <div className={styles.pair}>
-        {[about.vision, about.mission].map((item) => (
-          <article key={item.label.en} data-reveal>
-            <h3>{item.label[locale]}</h3>
-            <p>{item.text[locale]}</p>
+        {items.map((item, i) => (
+          <article key={i} data-reveal>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
           </article>
         ))}
       </div>
@@ -40,22 +42,29 @@ export function About({ locale }: { locale: LocaleCode }) {
   );
 }
 
-export function Stories({ market, locale }: Props) {
+export function Stories({ market, locale, content }: Props & { content?: Stored }) {
+  const builtIn = stories.filter((story) => story.markets.includes(market));
+  const list = content?.items?.length
+    ? content.items.map((item, i) => {
+        const [first, ...rest] = item.title.split("|");
+        return { key: `${i}-${item.title}`, art: stories[i % stories.length].id, sector: rest.length ? first.trim() : "", title: rest.length ? rest.join("|").trim() : first.trim(), body: item.body };
+      })
+    : builtIn.map((story) => ({ key: story.id, art: story.id, sector: story.sector[locale], title: story.title[locale], body: story.body[locale] }));
   const isArabic = locale === "ar";
 
   return (
     <section className={styles.stories} id="stories" aria-labelledby="stories-title">
       <div className={home.sectionHead} data-reveal>
-        <p className={home.kicker}>{isArabic ? "قصص النجاح" : "SUCCESS STORIES"}</p>
-        <h2 id="stories-title">{isArabic ? "كيف تتحول تحديات الشركات إلى نتائج؟" : "How business challenges turn into results"}</h2>
+        <p className={home.kicker}>{content?.eyebrow || (isArabic ? "قصص النجاح" : "SUCCESS STORIES")}</p>
+        <h2 id="stories-title">{content?.title || (isArabic ? "كيف تتحول تحديات الشركات إلى نتائج؟" : "How business challenges turn into results")}</h2>
       </div>
       <div className={styles.rail}>
-        {stories.filter((story) => story.markets.includes(market)).map((story) => (
-          <article key={story.id} data-reveal data-art={story.id}>
-            <span>{story.sector[locale]}</span>
+        {list.map((story) => (
+          <article key={story.key} data-reveal data-art={story.art}>
+            <span>{story.sector}</span>
             <div>
-              <h3>{story.title[locale]}</h3>
-              <p>{story.body[locale]}</p>
+              <h3>{story.title}</h3>
+              <p>{story.body}</p>
               <a href={`/${market}/${locale}/request-proposal`}>{isArabic ? "ناقش مشروعًا مشابهًا" : "Discuss a similar project"}</a>
             </div>
           </article>
@@ -81,7 +90,7 @@ export function Compliance({ market, locale }: Props) {
   );
 }
 
-export function MobileApps({ market, locale }: Props) {
+export function MobileApps({ market, locale, content }: Props & { content?: Stored }) {
   const isArabic = locale === "ar";
   const tax = market === "sa" ? "ZATCA" : "ETA";
   const money = market === "sa" ? "SAR" : "EGP";
@@ -102,9 +111,9 @@ export function MobileApps({ market, locale }: Props) {
     <section className={styles.apps} aria-labelledby="apps-title">
       <div className={`ap8 ${photo ? "has-photo" : ""}`} data-reveal data-spot>
         <div className="ap8-tx">
-          <p className="ap8-eb" dir="ltr"><i />iOS · Android</p>
-          <h2 id="apps-title">{isArabic ? "نقرّب أعمالك من عملائك" : "Bring your business closer to customers"}</h2>
-          <p className="ap8-lead">{isArabic ? "تطبيقات أصلية ومتعددة المنصات تسهّل تقديم الخدمات ومتابعة العمليات من أي مكان، مربوطة بنظام ERP الخاص بك." : "Native and cross-platform apps to deliver services and follow operations from anywhere, connected to your ERP."}</p>
+          <p className="ap8-eb" dir="ltr"><i />{content?.eyebrow || "iOS · Android"}</p>
+          <h2 id="apps-title">{content?.title || (isArabic ? "نقرّب أعمالك من عملائك" : "Bring your business closer to customers")}</h2>
+          <p className="ap8-lead">{content?.body || (isArabic ? "تطبيقات أصلية ومتعددة المنصات تسهّل تقديم الخدمات ومتابعة العمليات من أي مكان، مربوطة بنظام ERP الخاص بك." : "Native and cross-platform apps to deliver services and follow operations from anywhere, connected to your ERP.")}</p>
           <ul className="ap8-chips">{chips.map((label, i) => <li key={label}><b>{icons[i]}</b>{label}</li>)}</ul>
           <div className="ap8-act">
             <a className={home.primary} href={`/${market}/${locale}/request-proposal`}>{isArabic ? "اطلب تطبيقك" : "Plan your app"}</a>
@@ -143,19 +152,20 @@ export function MobileApps({ market, locale }: Props) {
   );
 }
 
-export function Faq({ market, locale }: Props) {
+export function Faq({ market, locale, content }: Props & { content?: Stored }) {
+  const list = content?.items?.length ? content.items.map((i) => ({ q: i.title, a: i.body })) : faqs(market).map((i) => ({ q: i.question[locale], a: i.answer[locale] }));
   const isArabic = locale === "ar";
 
   return (
     <section className={styles.faq} id="faq" aria-labelledby="faq-title">
       <div className={home.sectionHead} data-reveal>
-        <p className={home.kicker}>{isArabic ? "الأسئلة الشائعة" : "FAQ"}</p>
-        <h2 id="faq-title">{isArabic ? "عندك سؤال؟ عندنا الإجابة" : "Questions, answered"}</h2>
+        <p className={home.kicker}>{content?.eyebrow || (isArabic ? "الأسئلة الشائعة" : "FAQ")}</p>
+        <h2 id="faq-title">{content?.title || (isArabic ? "عندك سؤال؟ عندنا الإجابة" : "Questions, answered")}</h2>
       </div>
-      {faqs(market).map((item, index) => (
-        <details key={item.question.en} open={index === 0} data-reveal>
-          <summary>{item.question[locale]}</summary>
-          <p>{item.answer[locale]}</p>
+      {list.map((item, index) => (
+        <details key={index} open={index === 0} data-reveal>
+          <summary>{item.q}</summary>
+          <p>{item.a}</p>
         </details>
       ))}
     </section>

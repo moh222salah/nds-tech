@@ -9,9 +9,9 @@ type Dict = {
 
 const ar: Dict = {
   nav: {
-    overview: "نظرة عامة", pages: "صفحات الموقع", navigation: "القوائم والتذييل", services: "الخدمات والحلول",
+    overview: "نظرة عامة", appearance: "مظهر الواجهة", pages: "الصفحات والمحتوى", navigation: "القوائم والتذييل", services: "الخدمات والحلول",
     industries: "القطاعات", projects: "المشروعات ودراسات الحالة", news: "الأخبار والمقالات", media: "مكتبة الوسائط",
-    leads: "النماذج والعملاء المحتملون", seo: "SEO والتحويلات", markets: "الأسواق واللغات",
+    leads: "النماذج والعملاء المحتملون", seo: "تحسين الـ SEO والظهور الرقمي", markets: "الأسواق واللغات",
     users: "المستخدمون والصلاحيات", publishing: "النشر والإصدارات", activity: "سجل النشاط", security: "أمان الحساب"
   },
   groups: {
@@ -20,7 +20,8 @@ const ar: Dict = {
   },
   desc: {
     overview: "تابع أداء الموقع والمحتوى والنشر من مساحة عمل واحدة.",
-    pages: "أنشئ صفحات الموقع وحرّر المحتوى العربي والإنجليزي في شاشة واحدة.",
+    appearance: "الخلفية والنصوص والخطوط والألوان مع معاينة حية.",
+    pages: "تحكم في أقسام الموقع العام ومحتواه بالعربية والإنجليزية.",
     navigation: "تحكم في روابط الهيدر والقوائم والتذييل وعبارات الدعوة للإجراء.",
     services: "أدر الخدمات والحلول والمنتجات الرقمية المعروضة على الموقع.",
     industries: "نظّم القطاعات والصناعات التي تخدمها NDS Technology.",
@@ -28,7 +29,7 @@ const ar: Dict = {
     news: "أدر الأخبار والمقالات والإعلانات والتصنيفات.",
     media: "نظّم الصور والملفات والبيانات البديلة وحقوق الاستخدام.",
     leads: "راجع رسائل التواصل وطلبات الخدمات والعملاء المحتملون.",
-    seo: "تحكم في بيانات محركات البحث والروابط والتحويلات.",
+    seo: "حلّل ظهور الموقع في محركات البحث، وحسّن العناوين والأوصاف، وأدر التحويلات من مكان واحد.",
     markets: "أدر إعدادات السعودية ومصر واللغات المتاحة لكل سوق.",
     users: "أدر حسابات الفريق والأدوار ونطاقات الوصول.",
     publishing: "تابع دورة المراجعة والنشر والمواعيد والإصدارات السابقة.",
@@ -46,9 +47,9 @@ const ar: Dict = {
 
 const en: Dict = {
   nav: {
-    overview: "Overview", pages: "Site pages", navigation: "Menus & footer", services: "Services & solutions",
+    overview: "Overview", appearance: "Site appearance", pages: "Pages & content", navigation: "Menus & footer", services: "Services & solutions",
     industries: "Industries", projects: "Projects & case studies", news: "News & articles", media: "Media library",
-    leads: "Forms & leads", seo: "SEO & redirects", markets: "Markets & languages",
+    leads: "Forms & leads", seo: "SEO Optimization & Digital Visibility", markets: "Markets & languages",
     users: "Users & permissions", publishing: "Publishing & versions", activity: "Activity log", security: "Account security"
   },
   groups: {
@@ -57,7 +58,8 @@ const en: Dict = {
   },
   desc: {
     overview: "Track site performance, content and publishing from one workspace.",
-    pages: "Create site pages and edit Arabic and English content on one screen.",
+    appearance: "Background, texts, fonts and colors with a live preview.",
+    pages: "Manage the public site sections and content in Arabic and English.",
     navigation: "Control header links, menus, the footer and calls to action.",
     services: "Manage the services, solutions and digital products shown on the site.",
     industries: "Organize the industries and sectors NDS Technology serves.",
@@ -65,7 +67,7 @@ const en: Dict = {
     news: "Manage news, articles, announcements and categories.",
     media: "Organize images, files, alt text and usage rights.",
     leads: "Review contact messages, service requests and leads.",
-    seo: "Control search engine data, URLs and redirects.",
+    seo: "Analyze search visibility, refine titles and descriptions, and manage redirects in one place.",
     markets: "Manage Saudi Arabia and Egypt settings and the languages for each market.",
     users: "Manage team accounts, roles and access scopes.",
     publishing: "Follow the review and publishing cycle, schedules and previous versions.",

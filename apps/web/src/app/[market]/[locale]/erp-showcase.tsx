@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import type { LocaleCode, MarketCode } from "@/lib/content-api";
 import styles from "./erp-showcase.module.css";
+import type { Stored } from "@/lib/site-sections";
 
 type Text = Record<LocaleCode, string>;
 type Item = { id: string; src: string; icon: string; title: Text; desc: Text; points: Record<LocaleCode, string[]> };
@@ -91,8 +92,9 @@ const copy = {
 
 type FullscreenVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
 
-export default function ErpShowcase({ market, locale }: { market: MarketCode; locale: LocaleCode }) {
-  const t = copy[locale];
+export default function ErpShowcase({ market, locale, content }: { market: MarketCode; locale: LocaleCode; content?: Stored }) {
+  const base = copy[locale];
+  const t = { ...base, eyebrow: content?.eyebrow || base.eyebrow, title: content?.title || base.title, lead: content?.body || base.lead };
   const [index, setIndex] = useState(0);
   const [intent, setIntent] = useState(false);
   const [visible, setVisible] = useState(false);

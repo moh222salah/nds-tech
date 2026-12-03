@@ -1,0 +1,4 @@
+/* Pages & content: full width, and no buttons that open the old page editor. */
+html body main.admin-shell .admin-content:has(.sc){box-sizing:border-box;width:100%;max-width:1800px;margin-inline:auto}
+html body main.admin-shell .admin-content:has(.sc) .page-heading .gold-button,
+html body main.admin-shell:has(.sc) .tb-cta{display:none!important}

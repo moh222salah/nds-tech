@@ -236,3 +236,52 @@
 }
 @media (max-width:420px){.sx-kpis{grid-template-columns:minmax(0,1fr)}.sx-codes{grid-template-columns:minmax(0,1fr)}.sx-ring{width:140px;height:140px}.sx-ring b{font-size:32px}}
 @media (prefers-reduced-motion:reduce){.sx-kpi,.sx-card,.sx-orb,.sx-live i,.sx-skel,.sx-modal,.sx-ov{animation:none}.sx-ring .fg,.sx-track i,.sx-dwrap circle{transition:none}}
+
+/* ---- sx-editor: SEO editor modal and site analysis ---- */
+.sx-modal.wide{width:min(1080px,100%)}
+.sx-edmeta{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sx-alert{margin:0;padding:10px 13px;border-radius:12px;font-size:12px;font-weight:700;line-height:1.7}
+.sx-alert.warn{background:#d4af3726;color:#7a5c0a}
+.sx-alert.info{background:#164e8f12;color:#164e8f}
+.sx-edgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.sx-edcol{display:grid;gap:14px;min-width:0;align-content:start}
+.sx-panel{display:grid;gap:10px;min-width:0;padding:14px;border:1px solid #e3eaf2;border-radius:16px;background:#fbfdff}
+.sx-panel h4{margin:0;color:#0a2342;font-size:12.5px;font-weight:800}
+.sx-kv{display:grid;gap:3px;min-width:0}
+.sx-kv>span{color:#8a99ab;font-size:10.5px;font-weight:800}
+.sx-kv p{margin:0;color:#0a2342;font-size:12.5px;font-weight:700;line-height:1.8;word-break:break-word}
+.sx-ex{max-height:170px;overflow:auto;padding:10px 12px;border:1px dashed #dce3eb;border-radius:12px;background:#fff;color:#40516a;font-size:12px;line-height:1.9;white-space:pre-wrap;word-break:break-word}
+.sx-urls{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.sx-urls a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border:1px solid #e9eff6;border-radius:10px;background:#fff;color:#164e8f;font-size:11px;font-weight:800;text-decoration:none;transition:translate .2s,border-color .2s}
+.sx-urls a:hover{translate:0 -1px;border-color:#164e8f55}
+.sx-urls code{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 11.5px ui-monospace,Menlo,Consolas,monospace;unicode-bidi:isolate}
+.sx-verify{display:grid;gap:8px}
+.sx-msgs li.ok{background:#2bb3a91a;color:#0e7d74}
+.sx-msgs li span{min-width:0;word-break:break-word}
+.sx-edfoot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:12px 20px;border-top:1px solid #eef2f6;background:#fbfdff}
+.sx-btns{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.sx-btns .sx-btn{height:38px}
+.sx-seg button:disabled{opacity:.4;cursor:not-allowed}
+.sx-iss{display:grid;gap:12px}
+.sx-iss .sx-head{margin-bottom:0}
+.sx-iss-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sx-iss-tile{display:grid;gap:2px;padding:12px 14px;border:1px solid #e3eaf2;border-radius:14px;background:#fff}
+.sx-iss-tile strong{font-size:24px;line-height:1.1;color:#0a2342}
+.sx-iss-tile span{color:#6b7c92;font-size:11.5px;font-weight:800}
+.sx-iss-tile.bad{background:linear-gradient(135deg,#fff,#fff6f6);border-color:#e5484d40}.sx-iss-tile.bad strong{color:#b3362f}
+.sx-iss-tile.warn{background:linear-gradient(135deg,#fff,#fffaf0);border-color:#d4af3755}.sx-iss-tile.warn strong{color:#8a6a0a}
+.sx-iss-tile.ok{background:linear-gradient(135deg,#fff,#f3fcf9);border-color:#2bb3a955}.sx-iss-tile.ok strong{color:#0e7d74}
+.sx-iss-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.sx-iss-list li{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid #e9eff6;border-radius:14px;background:#fff;transition:translate .2s,box-shadow .2s}
+.sx-iss-list li:hover{translate:0 -1px;box-shadow:0 12px 22px -18px #164e8f88}
+.sx-iss-name{display:grid;gap:1px;flex:1;min-width:0}
+.sx-iss-name strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#0a2342;font-size:12.5px}
+.sx-iss-name small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8a99ab;font-size:10.5px;unicode-bidi:isolate}
+@media (max-width:900px){.sx-edgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){
+  .sx-iss-tiles{grid-template-columns:minmax(0,1fr)}
+  .sx-iss-list li{flex-wrap:wrap}
+  .sx-iss-name{flex-basis:100%;order:-1}
+  .sx-edfoot{padding:12px 14px}
+  .sx-btns{width:100%}.sx-btns>*{flex:1}
+}

@@ -17,6 +17,9 @@ import { adminText, overviewText, type AdminLocale } from "./admin-i18n";
 import { AdminLocaleProvider } from "./admin-locale";
 import { AdminCollapseToggle, AdminThemeToggle } from "./admin-chrome";
 import { Icon, navIcon } from "./admin-icons";
+import "./admin-hero.css";
+import PagesHub from "./pages-hub";
+import "./pages-hub.css";
 import AdminSearch from "./admin-search";
 import AdminBell from "./admin-bell";
 import Overview from "./admin-overview";
@@ -26,11 +29,12 @@ import { tr, setAdminLocale } from "./admin-tr";
 
 type PageListItem = { id: number; slug: string; type: string; status: string; market_scope: string[]; translations: Array<{ locale: string; title: string; summary?: string; body?: Record<string, unknown> | null; seo_title?: string | null; seo_description?: string | null }> };
 
-type SectionKey = "overview" | "pages" | "navigation" | "services" | "industries" | "projects" | "news" | "media" | "leads" | "seo" | "markets" | "users" | "publishing" | "activity" | "security";
+type SectionKey = "overview" | "appearance" | "pages" | "navigation" | "services" | "industries" | "projects" | "news" | "media" | "leads" | "seo" | "markets" | "users" | "publishing" | "activity" | "security";
 
 const navigation: { key: SectionKey; label: string; icon: string; group: string }[] = [
   { key: "overview", label: "نظرة عامة", icon: "◫", group: "مساحة العمل" },
-  { key: "pages", label: "صفحات الموقع", icon: "▤", group: "إدارة المحتوى" },
+  { key: "appearance", label: "مظهر الواجهة", icon: "◐", group: "إدارة المحتوى" },
+  { key: "pages", label: "الصفحات والمحتوى", icon: "▤", group: "إدارة المحتوى" },
   { key: "navigation", label: "القوائم والتذييل", icon: "☷", group: "إدارة المحتوى" },
   { key: "services", label: "الخدمات والحلول", icon: "◇", group: "إدارة المحتوى" },
   { key: "industries", label: "القطاعات", icon: "▦", group: "إدارة المحتوى" },
@@ -38,7 +42,7 @@ const navigation: { key: SectionKey; label: string; icon: string; group: string 
   { key: "news", label: "الأخبار والمقالات", icon: "▥", group: "إدارة المحتوى" },
   { key: "media", label: "مكتبة الوسائط", icon: "▧", group: "إدارة المحتوى" },
   { key: "leads", label: "النماذج والعملاء المحتملون", icon: "◎", group: "التسويق والنمو" },
-  { key: "seo", label: "SEO والتحويلات", icon: "⌕", group: "التسويق والنمو" },
+  { key: "seo", label: "تحسين الـ SEO والظهور الرقمي", icon: "⌕", group: "التسويق والنمو" },
   { key: "markets", label: "الأسواق واللغات", icon: "◎", group: "إعدادات النظام" },
   { key: "users", label: "المستخدمون والصلاحيات", icon: "♙", group: "إعدادات النظام" },
   { key: "publishing", label: "النشر والإصدارات", icon: "◷", group: "إعدادات النظام" },
@@ -56,6 +60,7 @@ const workflowSteps = [
 const sectionDescriptions: Record<SectionKey, string> = {
   overview: "تابع أداء الموقع والمحتوى والنشر من مساحة عمل واحدة.",
   pages: "أنشئ صفحات الموقع وحرّر المحتوى العربي والإنجليزي في شاشة واحدة.",
+  appearance: "الخلفية والنصوص والخطوط والألوان مع معاينة حية.",
   navigation: "تحكم في روابط الهيدر والقوائم والتذييل وعبارات الدعوة للإجراء.",
   services: "أدر الخدمات والحلول والمنتجات الرقمية المعروضة على الموقع.",
   industries: "نظّم القطاعات والصناعات التي تخدمها NDS Technology.",
@@ -63,7 +68,7 @@ const sectionDescriptions: Record<SectionKey, string> = {
   news: "أدر الأخبار والمقالات والإعلانات والتصنيفات.",
   media: "نظّم الصور والملفات والبيانات البديلة وحقوق الاستخدام.",
   leads: "راجع رسائل التواصل وطلبات الخدمات والعملاء المحتملون.",
-  seo: "تحكم في بيانات محركات البحث والروابط والتحويلات.",
+  seo: "حلّل ظهور الموقع في محركات البحث، وحسّن العناوين والأوصاف، وأدر التحويلات من مكان واحد.",
   markets: "أدر إعدادات السعودية ومصر واللغات المتاحة لكل سوق.",
   users: "أدر حسابات الفريق والأدوار ونطاقات الوصول.",
   publishing: "تابع دورة المراجعة والنشر والمواعيد والإصدارات السابقة.",
@@ -84,13 +89,12 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
   const t = adminText[locale];
   const [active, setActive] = useState<SectionKey>("overview");
   const [search, setSearch] = useState("");
-  const [pagesTab, setPagesTab] = useState<"pages" | "appearance">("appearance");
 
   // Browser-tab title follows the open screen: "NDS | Dashboard", "NDS | Leads", ...
   useEffect(() => {
-    const screen = active === "pages" && pagesTab === "appearance" ? "Site Appearance" : (ADMIN_SCREEN_TITLES[active] ?? "Dashboard");
+    const screen = ADMIN_SCREEN_TITLES[active] ?? "Dashboard";
     document.title = ndsTitle(screen);
-  }, [active, pagesTab]);
+  }, [active]);
   const [appearanceSeen, setAppearanceSeen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [slug, setSlug] = useState("home");
@@ -121,7 +125,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
 
   const filteredNavigation = useMemo(
     () => navigation.filter((item) => {
-      const requiredPermission = item.key === "overview" || item.key === "security" ? null : item.key === "leads" ? "leads.view" : item.key === "media" ? "media.view" : item.key === "users" ? "users.view" : item.key === "seo" ? "seo.view" : item.key === "markets" ? "settings.view" : item.key === "activity" ? "activity.view" : ["services", "industries", "projects", "news"].includes(item.key) ? "content.view" : "pages.view";
+      const requiredPermission = item.key === "overview" || item.key === "security" ? null : item.key === "leads" ? "leads.view" : item.key === "media" ? "media.view" : item.key === "users" ? "users.view" : item.key === "seo" ? "seo.view" : item.key === "appearance" ? "settings.view" : item.key === "markets" ? "settings.view" : item.key === "activity" ? "activity.view" : ["services", "industries", "projects", "news"].includes(item.key) ? "content.view" : "pages.view";
       return (!requiredPermission || permissions.includes(requiredPermission)) && !hiddenSections.includes(item.key) && t.nav[item.key].toLowerCase().includes(search.trim().toLowerCase());
     }),
     [search, permissions, locale, hiddenSections]
@@ -228,25 +232,23 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
   }, []);
 
   useEffect(() => {
-    if (active === "pages" && pagesTab === "appearance") setAppearanceSeen(true);
-  }, [active, pagesTab]);
+    if (active === "appearance") setAppearanceSeen(true);
+  }, [active]);
 
   function openPages() {
-    setPagesTab("pages");
     selectSection("pages");
   }
 
   function openAppearance() {
     setAppearanceSeen(true);
-    setPagesTab("appearance");
     setMenuOpen(false);
-    selectSection("pages");
+    selectSection("appearance");
     try { window.history.replaceState(null, "", "#appearance"); } catch {}
   }
 
   function selectSection(key: SectionKey) {
-    if (key !== "pages" && window.location.hash === "#appearance") { try { window.history.replaceState(null, "", window.location.pathname); } catch {} }
-    const requiredPermission = key === "overview" || key === "security" ? null : key === "leads" ? "leads.view" : key === "media" ? "media.view" : key === "users" ? "users.view" : key === "seo" ? "seo.view" : key === "markets" ? "settings.view" : key === "activity" ? "activity.view" : ["services", "industries", "projects", "news"].includes(key) ? "content.view" : "pages.view";
+    if (key !== "appearance" && window.location.hash === "#appearance") { try { window.history.replaceState(null, "", window.location.pathname); } catch {} }
+    const requiredPermission = key === "overview" || key === "security" ? null : key === "leads" ? "leads.view" : key === "media" ? "media.view" : key === "users" ? "users.view" : key === "seo" ? "seo.view" : key === "appearance" ? "settings.view" : key === "markets" ? "settings.view" : key === "activity" ? "activity.view" : ["services", "industries", "projects", "news"].includes(key) ? "content.view" : "pages.view";
     if ((requiredPermission && !permissions.includes(requiredPermission)) || hiddenSections.includes(key)) return;
     setActive(key);
     setMenuOpen(false);
@@ -418,7 +420,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
             return <div className="nav-group" key={group}>
               <p className="nav-group-title">{t.groups[group]}</p>
               {items.map((item) => <button key={item.key} className={`nav-item ${active === item.key ? "active" : ""}`} onClick={() => selectSection(item.key)}>
-                <span className="nav-icon"><Icon name={navIcon[item.key] ?? "grid"} size={17} /></span><span>{t.nav[item.key]}</span>
+                <span className="nav-icon"><Icon name={navIcon[item.key] ?? "grid"} size={17} /></span><span>{item.key === "seo" ? (locale === "ar" ? "تحسين الـ SEO" : "SEO Optimization") : t.nav[item.key]}</span>
               </button>)}
             </div>;
           })}
@@ -439,7 +441,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
             </div>
           </div>
           <AdminSearch
-            items={[{ key: "appearance", label: locale === "ar" ? "مظهر الواجهة" : "Site appearance", group: locale === "ar" ? "واجهة الموقع" : "Website" }, ...filteredNavigation.map((item) => ({ key: item.key, label: t.nav[item.key], group: t.groups[item.group] }))]}
+            items={[...filteredNavigation.map((item) => ({ key: item.key, label: t.nav[item.key], group: t.groups[item.group] }))]}
             onSelect={(key) => (key === "appearance" ? openAppearance() : key === "pages" ? openPages() : selectSection(key as SectionKey))}
           />
           <div className="topbar-actions">
@@ -458,41 +460,18 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
           </div>
         </header>
 
-        <div className={`admin-content ${active === "overview" ? "is-overview" : ""}${active === "pages" && pagesTab === "appearance" ? " pages-appearance" : ""}`}>
-          <div className="page-heading">
-            <div><div className="eyebrow-admin">NDS WEBSITE MANAGEMENT <span>•</span> CONTROL CENTER</div><h1>{activeLabel}</h1><p>{t.desc[active]}</p></div>
+        <div className={`admin-content ${active === "overview" ? "is-overview" : ""}${active === "appearance" ? " pages-appearance" : ""}`}>
+          <div className="page-heading" key={active} data-section={active}>
+            <span className="ph-ic" aria-hidden="true"><Icon name={navIcon[active] ?? "grid"} size={26} /></span>
+            <div className="ph-text"><div className="eyebrow-admin">NDS WEBSITE MANAGEMENT <span>•</span> CONTROL CENTER</div><h1>{activeLabel}</h1><p>{t.desc[active]}</p></div>
             <div className="heading-actions"><button className="outline-button" onClick={() => window.open("/", "_blank", "noopener,noreferrer")}>↗ <span>{t.ui.previewSite}</span></button><button className="gold-button" onClick={openPages}>＋ <span>{t.ui.newContent}</span></button></div>
           </div>
 
           {notice && <div className="notice-banner" role="status"><span>ⓘ</span>{notice}<button onClick={() => setNotice("")} aria-label={t.ui.close}>×</button></div>}
 
-          {active === "pages" && (
-            <div className="pa-wrap">
-              <div className="pa-tabs" role="tablist">
-                <button type="button" role="tab" aria-selected={pagesTab === "appearance"} className={`pa-tab ${pagesTab === "appearance" ? "is-on" : ""}`}
-                  onClick={() => { setAppearanceSeen(true); setPagesTab("appearance"); try { window.history.replaceState(null, "", "#appearance"); } catch {} }}>
-                  <span className="pa-tab-ic"><Icon name="palette" size={28} /></span>
-                  <span className="pa-tab-tx">
-                    <strong>{locale === "ar" ? "مظهر الواجهة" : "Site appearance"}</strong>
-                    <small>{locale === "ar" ? "الخلفية والنصوص والخطوط والألوان مع معاينة حية" : "Background, texts, fonts and colors with a live preview"}</small>
-                  </span>
-                  <span className="pa-tab-go"><Icon name={pagesTab === "appearance" ? "check" : "arrow"} size={18} /></span>
-                </button>
-                <button type="button" role="tab" aria-selected={pagesTab === "pages"} className={`pa-tab ${pagesTab === "pages" ? "is-on" : ""}`}
-                  onClick={() => { setPagesTab("pages"); if (window.location.hash === "#appearance") { try { window.history.replaceState(null, "", window.location.pathname); } catch {} } }}>
-                  <span className="pa-tab-ic"><Icon name="file" size={28} /></span>
-                  <span className="pa-tab-tx">
-                    <strong>{locale === "ar" ? "الصفحات والمحتوى" : "Pages & content"}</strong>
-                    <small>{locale === "ar" ? "مكتبة صفحات الموقع ومحرر المحتوى بالعربية والإنجليزية" : "The site pages library and the Arabic / English content editor"}</small>
-                  </span>
-                  <span className="pa-tab-go"><Icon name={pagesTab === "pages" ? "check" : "arrow"} size={18} /></span>
-                </button>
-              </div>
-            </div>
-          )}
-          {(appearanceSeen || (active === "pages" && pagesTab === "appearance")) && <div className={`pa-body ap-content ${active === "pages" && pagesTab === "appearance" ? "" : "is-hidden"}`}><AppearanceModule /></div>}
+          {(appearanceSeen || active === "appearance") && <div className={`pa-body ap-content ${active === "appearance" ? "" : "is-hidden"}`}><AppearanceModule /></div>}
           {active === "overview" ? <Overview onNavigate={(key) => (key === "pages" ? openPages() : selectSection(key as SectionKey))} locale={locale} userName={userName} /> : active === "pages" ? (
-            <>
+            <PagesHub permissions={permissions} locale={locale}>
             <div className="pages-library-card">
               <div className="pages-library-header">
                 <div><h2>{tr("مكتبة صفحات الموقع")}</h2><p>{tr("اختر صفحة موجودة لتحريرها أو أنشئ صفحة جديدة.")}</p></div>
@@ -541,7 +520,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
                 <div className="side-card"><h3>{tr("نطاق النشر")}</h3><label className="check-row"><input type="checkbox" checked={marketScope.includes("sa")} onChange={(event) => setMarketScope((current) => event.target.checked ? [...current, "sa"] : current.filter((market) => market !== "sa"))} /> <span><strong>{tr("السعودية")}</strong><small>{locale === "ar" ? "Saudi Arabia" : "SA"}</small></span></label><label className="check-row"><input type="checkbox" checked={marketScope.includes("eg")} onChange={(event) => setMarketScope((current) => event.target.checked ? [...current, "eg"] : current.filter((market) => market !== "eg"))} /> <span><strong>{tr("مصر")}</strong><small>{locale === "ar" ? "Egypt" : "EG"}</small></span></label><div className="side-divider" /><div className="field-label">{tr("نوع الصفحة")}</div><select value={pageType} onChange={(event) => setPageType(event.target.value)}><option value="landing">{tr("صفحة هبوط")}</option><option value="page">{tr("صفحة قياسية")}</option><option value="about">{tr("من نحن")}</option></select></div>
                 <div className="side-card"><h3>{tr("سير العمل")}</h3>{workflowSteps.map((step, index) => <div className={`workflow-step ${pageStatus === step.status ? "current" : ""}`} key={step.status}><i>{index + 1}</i><span><strong>{step.label}</strong><small>{step.hint}</small></span>{pageStatus === step.status && <b>{tr("الحالة الحالية")}</b>}</div>)}</div></aside>
             </div>
-            </>
+            </PagesHub>
           ) : active === "leads" ? <LeadsModule canManage={permissions.includes("leads.manage")} /> : active === "services" ? <ContentModule key="service" kind="service" label={activeLabel} permissions={permissions} /> : active === "industries" ? <ContentModule key="industry" kind="industry" label={activeLabel} permissions={permissions} /> : active === "projects" ? <ContentModule key="project" kind="project" label={activeLabel} permissions={permissions} /> : active === "news" ? <ContentModule key="article" kind="article" label={activeLabel} permissions={permissions} /> : active === "media" ? <MediaModule permissions={permissions} /> : active === "users" ? <UsersModule permissions={permissions} /> : active === "navigation" ? <NavigationModule permissions={permissions} /> : active === "seo" ? <RedirectsModule permissions={permissions} /> : active === "markets" ? <MarketSettingsModule permissions={permissions} /> : active === "activity" ? <ActivityModule /> : active === "security" ? <SecurityModule /> : active === "publishing" ? <PublishingModule permissions={permissions} /> : null}
 
           {showPreview && <div className="preview-overlay" role="dialog" aria-modal="true" aria-label={tr("معاينة المحتوى")}><div className="preview-modal"><div className="preview-modal-head"><div><span className="step-tag">LIVE PREVIEW</span><h2>{tr("معاينة المحتوى")}</h2></div><button onClick={() => setShowPreview(false)} aria-label={tr("إغلاق المعاينة")}>×</button></div><div className="preview-switch"><button className={previewLocale === "ar" ? "selected" : ""} onClick={() => setPreviewLocale("ar")}>العربية</button><button className={previewLocale === "en" ? "selected" : ""} onClick={() => setPreviewLocale("en")}>English</button></div><div className="preview-page" dir={previewLocale === "ar" ? "rtl" : "ltr"}><div className="preview-brand">NDS<span>.</span></div><span className="preview-eyebrow">NDS TECHNOLOGY</span><h1>{previewLocale === "ar" ? arabicTitle : englishTitle}</h1><p>{previewLocale === "ar" ? arabicSummary : englishSummary}</p></div><p className="preview-disclaimer">{tr("معاينة محلية للمدخلات الحالية — لا تمثل صفحة منشورة.")}</p></div></div>}

@@ -1,5 +1,6 @@
 import type { LocaleCode } from "@/lib/content-api";
 import styles from "./home.module.css";
+import type { Stored } from "@/lib/site-sections";
 
 const copy = {
   ar: {
@@ -26,8 +27,10 @@ const copy = {
   }
 };
 
-export default function WhyNds({ locale }: { locale: LocaleCode }) {
-  const t = copy[locale];
+export default function WhyNds({ locale, content }: { locale: LocaleCode; content?: Stored }) {
+  const base = copy[locale];
+  const items: string[][] = content?.items?.length ? content.items.map((item) => [item.title, item.body]) : base.items;
+  const t = { eyebrow: content?.eyebrow || base.eyebrow, title: content?.title || base.title, items };
 
   return (
     <section className={styles.why} id="why">
@@ -37,7 +40,7 @@ export default function WhyNds({ locale }: { locale: LocaleCode }) {
       </div>
       <ol className={styles.whyGrid}>
         {t.items.map(([title, body], index) => (
-          <li key={title} data-reveal data-spot style={{ transitionDelay: `${index * 70}ms` }}>
+          <li key={`${index}-${title}`} data-reveal data-spot style={{ transitionDelay: `${index * 70}ms` }}>
             <span>{String(index + 1).padStart(2, "0")}</span>
             <h3>{title}</h3>
             <p>{body}</p>

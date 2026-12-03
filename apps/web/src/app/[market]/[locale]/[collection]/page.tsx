@@ -99,7 +99,7 @@ async function resolveListing(params: Props["params"]) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const listing = await resolveListing(params);
   if (listing) {
-    const path = "/" + listing.market + "/" + listing.locale + "/" + listing.collection;
+    const path = (listing.locale === "en" ? "/en" : "") + "/" + listing.collection;
     const title = listing.title + " | " + (listing.site?.brand_name || "NDS Technology");
     return {
       title: ndsTitle(listing.title),
@@ -113,14 +113,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!resolved) return { title: "NDS Technology", robots: { index: false, follow: false } };
 
   return {
-    title: ndsTitle(resolved.page.title),
+    title: resolved.page.seo_title || ndsTitle(resolved.page.title),
     description: resolved.page.seo_description || resolved.page.summary || undefined,
-    alternates: { canonical: "/" + resolved.market + "/" + resolved.locale + "/" + resolved.page.slug },
+    alternates: { canonical: (resolved.locale === "en" ? "/en" : "") + "/" + resolved.page.slug, languages: { ar: "/" + resolved.page.slug, en: "/en/" + resolved.page.slug } },
     openGraph: {
       type: "website",
       siteName: resolved.page.brand_name || "NDS Technology",
       locale: resolved.locale === "ar" ? "ar_AR" : "en_US",
-      url: "/" + resolved.market + "/" + resolved.locale + "/" + resolved.page.slug,
+      url: (resolved.locale === "en" ? "/en" : "") + "/" + resolved.page.slug,
       title: resolved.page.seo_title || resolved.page.title,
       description: resolved.page.seo_description || resolved.page.summary || undefined
     },

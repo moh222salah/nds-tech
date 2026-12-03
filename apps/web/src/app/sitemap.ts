@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getStaticAlternates } from "@/lib/seo";
+import { publicPathOfRoute } from "@/lib/seo";
 
 // The site URL and published content are only known at runtime, not while the image is built.
 export const dynamic = "force-dynamic";
@@ -20,12 +20,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const response = await fetch(endpoint, { headers: { Accept: "application/json" }, cache: "no-store" });
     if (!response.ok) return [];
     const payload = await response.json() as { data?: Array<{ path: string; last_modified?: string | null }> };
-    const published = (payload.data ?? []).map((item) => ({
-      url: base + item.path,
-      lastModified: item.last_modified ? new Date(item.last_modified) : undefined
-    }));
-    const fixed = Object.values(getStaticAlternates("/request-proposal"))
-      .filter((path) => !published.some((item) => item.url === base + path))
+    const seen = new Set<string>();
+    const published = (payload.data ?? []).flatMap((item) => {
+      const path = publicPathOfRoute(item.path);
+      if (!path || seen.has(path)) return [];
+      seen.add(path);
+      return [{ url: base + path, lastModified: item.last_modified ? new Date(item.last_modified) : undefined }];
+    });
+    const fixed = ["/request-proposal", "/en/request-proposal"]
+      .filter((path) => !seen.has(path))
       .map((path) => ({ url: base + path, lastModified: undefined }));
     return [...published, ...fixed];
   } catch {

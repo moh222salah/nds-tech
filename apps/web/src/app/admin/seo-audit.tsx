@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { getAdminLocale } from "./admin-tr";
 
-export type SeoTranslation = { title: string | null; summary: string | null; seo_title: string | null; seo_description: string | null };
-export type SeoItem = { key: string; source: "page" | "content"; kind: string; slug: string; status: string; markets: string[]; translations: Record<string, SeoTranslation> };
+export type SeoTranslation = { title: string | null; summary: string | null; seo_title: string | null; seo_description: string | null; body_excerpt?: string | null; words?: number };
+export type SeoItem = { key: string; id: number; source: "page" | "content"; kind: string; slug: string; status: string; markets: string[]; updated_at?: string | null; published_at?: string | null; has_draft?: boolean; translations: Record<string, SeoTranslation> };
 export type Level = "good" | "warn" | "bad";
 
 export const LOCALES = ["ar", "en"] as const;
@@ -102,7 +102,7 @@ export default function SeoAudit({ items, loading, error, onRetry, onPreview }: 
           <td data-label={t("العربية", "Arabic")}>{localeCell(item, "ar")}</td>
           <td data-label="English">{localeCell(item, "en")}</td>
           <td data-label={t("التقييم", "Score")}><span className={"sx-sring " + levelOfScore(score)} style={{ "--p": score } as CSSProperties}><em>{score}</em></span></td>
-          <td data-label={t("معاينة", "Preview")}><button type="button" className="sx-mini" onClick={() => onPreview(item)}>{t("معاينة جوجل", "Google preview")}</button></td>
+          <td data-label={t("معاينة", "Preview")}><button type="button" className="sx-mini" onClick={() => onPreview(item)}>{t("تحرير ومعاينة", "Edit & preview")}</button></td>
         </tr>)}</tbody>
       </table></div>}
     {visible.length > 10 && <button type="button" className="sx-more" onClick={() => setLimit((value) => (value >= visible.length ? 10 : value + 10))}>{limit >= visible.length ? t("عرض أقل", "Show less") : t("عرض المزيد ...", "Show more ...") + " (" + (visible.length - limit) + ")"}</button>}

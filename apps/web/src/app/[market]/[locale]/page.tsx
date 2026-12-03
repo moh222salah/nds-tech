@@ -37,6 +37,7 @@ import MobileFx from "./mobile-fx";
 import "./hero-mobile-content.css";
 import "./perf-mobile.css";
 import WhyNds from "./why-nds";
+import { sectionContent } from "@/lib/site-sections";
 import ErpShowcase from "./erp-showcase";
 import { getHomeAlternates, organizationJsonLd } from "@/lib/seo";
 
@@ -75,14 +76,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const result = await getPublicSite(market, locale);
   if (result.kind === "ready") {
     return {
-      title: ndsTitle("Home"),
+      title: result.data.hero?.seo_title || ndsTitle(result.data.hero?.title || "Home"),
       description: result.data.hero?.seo_description || result.data.hero?.summary,
-      alternates: { canonical: `/${market}/${locale}`, languages: await getHomeAlternates() },
+      alternates: { canonical: locale === "en" ? "/en" : "/", languages: await getHomeAlternates() },
       openGraph: {
         type: "website",
         siteName: result.data.brand_name || "NDS Technology",
         locale: locale === "ar" ? "ar_AR" : "en_US",
-        url: `/${market}/${locale}`,
+        url: locale === "en" ? "/en" : "/",
         title: result.data.hero?.seo_title || result.data.hero?.title || result.data.brand_name || "NDS Technology",
         description: result.data.hero?.seo_description || result.data.hero?.summary
       },
@@ -210,22 +211,22 @@ export default async function LocalizedHomePage({ params }: PageProps) {
       </section>
       {site.body_content && <section className={styles.detailBody}>{site.body_content}</section>}
       <ImpactNumbers locale={locale} />
-      <About locale={locale} />
-      <ErpShowcase market={market} locale={locale} />
-      <SolutionsGrid market={market} locale={locale} />
+      <About locale={locale} content={sectionContent(settings, "about")} />
+      <ErpShowcase market={market} locale={locale} content={sectionContent(settings, "erp")} />
+      <SolutionsGrid market={market} locale={locale} content={sectionContent(settings, "solutions")} />
       <FxLayer />
-      <PosSection market={market} locale={locale} />
+      <PosSection market={market} locale={locale} content={sectionContent(settings, "pos")} />
       <ContentSection id="services" title={isArabic ? "خدماتنا وحلولنا" : "Services & Solutions"} items={services} market={market} locale={locale} collection="services" />
-      <WhyNds locale={locale} />
-      <Journey locale={locale} />
-      {projects.length === 0 && <Stories market={market} locale={locale} />}
+      <WhyNds locale={locale} content={sectionContent(settings, "why")} />
+      <Journey locale={locale} content={sectionContent(settings, "journey")} />
+      {projects.length === 0 && <Stories market={market} locale={locale} content={sectionContent(settings, "stories")} />}
       <ContentSection id="projects" title={isArabic ? "مشروعات مختارة" : "Selected Projects"} items={projects} market={market} locale={locale} collection="projects" />
-      <Clients market={market} locale={locale} />
+      <Clients market={market} locale={locale} content={sectionContent(settings, "clients")} />
       <SectorShowcase market={market} locale={locale} />
       <ContentSection id="industries" title={isArabic ? "القطاعات التي نخدمها" : "Industries"} items={industries} market={market} locale={locale} collection="industries" />
-      <Certifications market={market} locale={locale} />
-      <MobileApps market={market} locale={locale} />
-      <Faq market={market} locale={locale} />
+      <Certifications market={market} locale={locale} content={sectionContent(settings, "certifications")} />
+      <MobileApps market={market} locale={locale} content={sectionContent(settings, "apps")} />
+      <Faq market={market} locale={locale} content={sectionContent(settings, "faq")} />
       <ContentSection id="articles" title={isArabic ? "الأخبار والرؤى" : "News & Insights"} items={articles} market={market} locale={locale} collection="articles" />
       <section className={home.finale} aria-labelledby="finale-title">
         <div className={home.finaleCard} data-reveal data-spot>
@@ -244,7 +245,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
           <Offices market={market} locale={locale} />
         </div>
       </section>
-      <ContactForm market={market} locale={locale} />
+      <ContactForm market={market} locale={locale} content={sectionContent(settings, "contact")} />
       <SiteFooter locale={locale} brand={site.brand_name} settings={settings} footerText={site.footer_text} />
       <HomeMotion />
       <HeroDepth />

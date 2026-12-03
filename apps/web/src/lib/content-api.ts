@@ -33,6 +33,7 @@ export interface PublicSiteContent {
     whatsapp_url?: string;
     linkedin_url?: string;
     instagram_url?: string;
+    sections?: unknown;
   };
 }
 

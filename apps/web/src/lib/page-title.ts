@@ -8,7 +8,8 @@ export function ndsTitle(screen: string): string {
 /** Admin dashboard screens, keyed like the dashboard's section keys. */
 export const ADMIN_SCREEN_TITLES: Record<string, string> = {
   overview: "Dashboard",
-  pages: "Pages",
+  appearance: "Site Appearance",
+  pages: "Pages & Content",
   navigation: "Menus & Footer",
   services: "Services",
   industries: "Industries",
@@ -16,7 +17,7 @@ export const ADMIN_SCREEN_TITLES: Record<string, string> = {
   news: "News",
   media: "Media Library",
   leads: "Leads",
-  seo: "SEO & Redirects",
+  seo: "SEO Optimization & Digital Visibility",
   markets: "Markets & Languages",
   users: "Users & Roles",
   publishing: "Publishing",

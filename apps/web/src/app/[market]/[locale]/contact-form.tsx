@@ -3,9 +3,10 @@
 import { FormEvent, useState } from "react";
 import type { LocaleCode, MarketCode } from "@/lib/content-api";
 import styles from "./page.module.css";
+import type { Stored } from "@/lib/site-sections";
 import { offices, salesEmail } from "./home-content";
 
-export default function ContactForm({ market, locale }: { market: MarketCode; locale: LocaleCode }) {
+export default function ContactForm({ market, locale, content }: { market: MarketCode; locale: LocaleCode; content?: Stored }) {
   const isArabic = locale === "ar";
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -51,9 +52,9 @@ export default function ContactForm({ market, locale }: { market: MarketCode; lo
   return (
     <section id="contact" className={styles.contact} lang={locale} dir={isArabic ? "rtl" : "ltr"}>
       <div className={styles.contactIntro}>
-        <span className={styles.eyebrow}>{isArabic ? "تواصل معنا" : "GET IN TOUCH"}</span>
-        <h2>{isArabic ? "لنبدأ في تطوير فكرتك." : "Let's move your idea forward."}</h2>
-        <p>{isArabic ? "أخبرنا عن احتياجك، وسيتواصل معك الفريق المختص." : "Tell us what you are looking to achieve and the right team will get back to you."}</p>
+        <span className={styles.eyebrow}>{content?.eyebrow || (isArabic ? "تواصل معنا" : "GET IN TOUCH")}</span>
+        <h2>{content?.title || (isArabic ? "لنبدأ في تطوير فكرتك." : "Let's move your idea forward.")}</h2>
+        <p>{content?.body || (isArabic ? "أخبرنا عن احتياجك، وسيتواصل معك الفريق المختص." : "Tell us what you are looking to achieve and the right team will get back to you.")}</p>
       </div>
       <form className={styles.contactForm} onSubmit={submit}>
         <div className={styles.contactGrid}>

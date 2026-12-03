@@ -5,6 +5,7 @@ import { CountUp, Reveal } from "./reveal";
 import "./new-sections.css";
 import "./upgrades.css";
 import PosLive from "./pos-live";
+import type { Stored } from "@/lib/site-sections";
 import "./polish-v2.css";
 
 type Props = { market: MarketCode; locale: LocaleCode };
@@ -31,12 +32,13 @@ function Ico({ d }: { d: string }) {
   );
 }
 
-export function Certifications({ market, locale }: Props) {
+export function Certifications({ market, locale, content }: Props & { content?: Stored }) {
   const ar = locale === "ar";
   const block = compliance[market];
   const cards = [
     ...block.points[locale].map((name) => ({ name, scope: block.title[locale] })),
-    ...extraCerts.map((c) => ({ name: c.name[locale], scope: c.scope[locale] }))
+    ...extraCerts.map((c) => ({ name: c.name[locale], scope: c.scope[locale] })),
+    ...(content?.items ?? []).map((c) => ({ name: c.title, scope: c.body }))
   ];
 
   return (
@@ -44,10 +46,10 @@ export function Certifications({ market, locale }: Props) {
       <div className="nx-orb nx-orb-c" aria-hidden="true" />
       <div className="nx-in nx-cert-top">
         <Reveal className="nx-head">
-          <span className="nx-kicker">{ar ? "الامتثال والثقة" : "Compliance & trust"}</span>
-          <h2 id="nx-cert-title">{ar ? <>شهادات وامتثال موثوقة عالميًا، <em>معتمدة محليًا</em></> : <>Globally trusted compliance, <em>locally certified</em></>}</h2>
+          <span className="nx-kicker">{content?.eyebrow || (ar ? "الامتثال والثقة" : "Compliance & trust")}</span>
+          <h2 id="nx-cert-title">{content?.title && content.title !== (ar ? "شهادات وامتثال موثوقة عالميًا، معتمدة محليًا" : "Globally trusted compliance, locally certified") ? content.title : ar ? <>شهادات وامتثال موثوقة عالميًا، <em>معتمدة محليًا</em></> : <>Globally trusted compliance, <em>locally certified</em></>}</h2>
           <p className="nx-sub">
-            {ar ? "أنظمتنا تلتزم بمتطلبات الجهات التنظيمية في السوق الذي تعمل فيه، فتركّز أنت على نشاطك." : "Our systems follow the regulatory requirements of the market you operate in, so you can focus on your business."}
+            {content?.body || (ar ? "أنظمتنا تلتزم بمتطلبات الجهات التنظيمية في السوق الذي تعمل فيه، فتركّز أنت على نشاطك." : "Our systems follow the regulatory requirements of the market you operate in, so you can focus on your business.")}
           </p>
         </Reveal>
         <div className="nx-orbit" aria-hidden="true">
@@ -67,7 +69,7 @@ export function Certifications({ market, locale }: Props) {
       <div className="nx-in">
         <div className="nx-grid">
           {cards.map((card, i) => (
-            <Reveal key={card.name} delay={i * 110}>
+            <Reveal key={`${i}-${card.name}`} delay={i * 110}>
               <article className="nx-card">
                 <span className="nx-card-n">{String(i + 1).padStart(2, "0")}</span>
                 <svg className="nx-seal" viewBox="0 0 64 64" aria-hidden="true">
@@ -86,7 +88,7 @@ export function Certifications({ market, locale }: Props) {
   );
 }
 
-export function PosSection({ market, locale }: Props) {
+export function PosSection({ market, locale, content }: Props & { content?: Stored }) {
   const ar = locale === "ar";
   const features = ar
     ? [
@@ -101,6 +103,7 @@ export function PosSection({ market, locale }: Props) {
         { t: "E-invoicing", d: "Invoices that meet the e-invoicing requirements of your market." },
         { t: "Live reports", d: "Branch and shift sales in one dashboard." }
       ];
+  const list = content?.items?.length ? content.items.map((i) => ({ t: i.title, d: i.body })) : features;
   const posSectors = sectors.filter((s) => s.modules.en.includes("Point of sale"));
 
   return (
@@ -110,17 +113,17 @@ export function PosSection({ market, locale }: Props) {
       <div className="nx-in nx-pos-wrap">
         <div>
           <Reveal className="nx-head">
-            <span className="nx-kicker">{ar ? "نقاط البيع" : "Point of sale"}</span>
+            <span className="nx-kicker">{content?.eyebrow || (ar ? "نقاط البيع" : "Point of sale")}</span>
             <h2 id="nx-pos-title">
-              {ar ? <>نظام نقاط البيع الذي <em>يبيع بسرعة ويحاسب بدقة</em></> : <>The point of sale that <em>sells fast and accounts precisely</em></>}
+              {content?.title && content.title !== (ar ? "نظام نقاط البيع الذي يبيع بسرعة ويحاسب بدقة" : "The point of sale that sells fast and accounts precisely") ? content.title : ar ? <>نظام نقاط البيع الذي <em>يبيع بسرعة ويحاسب بدقة</em></> : <>The point of sale that <em>sells fast and accounts precisely</em></>}
             </h2>
             <p className="nx-sub">
-              {ar ? "من الكاشير إلى المخزن إلى الحسابات في منظومة واحدة، لكل فروعك." : "From cashier to stockroom to accounts in one system, across all your branches."}
+              {content?.body || (ar ? "من الكاشير إلى المخزن إلى الحسابات في منظومة واحدة، لكل فروعك." : "From cashier to stockroom to accounts in one system, across all your branches.")}
             </p>
           </Reveal>
           <ul className="nx-feat">
-            {features.map((f, i) => (
-              <li key={f.t}>
+            {list.map((f, i) => (
+              <li key={`${i}-${f.t}`}>
                 <Reveal delay={i * 100}>
                   <b>{String(i + 1).padStart(2, "0")}</b>
                   <h3>{f.t}</h3>
@@ -142,9 +145,14 @@ export function PosSection({ market, locale }: Props) {
   );
 }
 
-export function Clients(props: Props) {
-  const { locale } = props;
+export function Clients(props: Props & { content?: Stored }) {
+  const { locale, content } = props;
   const ar = locale === "ar";
+  const list: Array<{ name: string; logo?: string }> = content?.items?.length
+    ? content.items.filter((i) => i.title).map((i) => ({ name: i.title, logo: /^(\/(?!\/)|https:\/\/)/.test(i.body) ? i.body : undefined }))
+    : clients;
+  const defaultSub = ar ? "نعمل مع شركات من قطاعات متعددة، من التصنيع والمقاولات إلى المطاعم والرعاية الصحية." : "We work with companies across many sectors, from manufacturing and contracting to restaurants and healthcare.";
+  const customSub = content?.body && content.body !== defaultSub ? content.body : "";
   const metrics = impact.approved ? impact.items : [];
   const markets = (Object.keys(offices) as MarketCode[]).map((m) => ({ key: m, name: offices[m].country[locale] }));
   const nodes = ar ? [...markets].reverse() : markets;
@@ -152,10 +160,10 @@ export function Clients(props: Props) {
   const left = nodes.slice(0, half);
   const right = nodes.slice(half);
   const modules = Array.from(new Set(sectors.flatMap((s) => s.modules[locale])));
-  const row1 = clients.length
-    ? clients.map((c) => ({ key: c.name, name: c.name, logo: c.logo }))
+  const row1 = list.length
+    ? list.map((c) => ({ key: c.name, name: c.name, logo: c.logo }))
     : sectors.map((s) => ({ key: s.id, name: s.name[locale], logo: undefined as string | undefined }));
-  const row2 = clients.length
+  const row2 = list.length
     ? sectors.map((s) => ({ key: s.id, name: s.name[locale], logo: undefined as string | undefined }))
     : modules.map((m) => ({ key: m, name: m, logo: undefined as string | undefined }));
 
@@ -184,10 +192,10 @@ export function Clients(props: Props) {
       <div className="nx-gridbg" aria-hidden="true" />
       <div className="nx-in">
         <Reveal className="nx-head">
-          <span className="nx-kicker">{ar ? "ثقة العملاء" : "Client trust"}</span>
-          <h2 id="nx-clients-title">{ar ? <>عملاء <em>يثقون بنا</em></> : <>Clients who <em>trust us</em></>}</h2>
+          <span className="nx-kicker">{content?.eyebrow || (ar ? "ثقة العملاء" : "Client trust")}</span>
+          <h2 id="nx-clients-title">{content?.title && content.title !== (ar ? "عملاء يثقون بنا" : "Clients who trust us") ? content.title : ar ? <>عملاء <em>يثقون بنا</em></> : <>Clients who <em>trust us</em></>}</h2>
           <p className="nx-sub">
-            {clients.length
+            {customSub ? customSub : list.length
               ? (ar ? "شركات اختارت NDS لتشغيل أعمالها كل يوم." : "Companies that chose NDS to run their business every day.")
               : (ar ? "نعمل مع شركات من قطاعات متعددة، من التصنيع والمقاولات إلى المطاعم والرعاية الصحية." : "We work with companies across many sectors, from manufacturing and contracting to restaurants and healthcare.")}
           </p>

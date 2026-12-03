@@ -1,0 +1,51 @@
+/* NDS admin REDESIGN A: additive visual layer, loaded last. Delete this file and its import to revert. */
+main.admin-shell{--nds-ease:cubic-bezier(.2,.7,.2,1);--nds-r:16px;--nds-sh:0 1px 2px #0a234310,0 14px 34px -18px #0a234333;--nds-sh-up:0 2px 4px #0a23420f,0 26px 48px -22px #164e8f55}
+@keyframes ndsr-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes ndsr-aurora-a{0%,100%{transform:translate3d(-6%,-4%,0) scale(1)}50%{transform:translate3d(8%,6%,0) scale(1.18)}}
+@keyframes ndsr-aurora-b{0%,100%{transform:translate3d(6%,8%,0) scale(1.1)}50%{transform:translate3d(-8%,-6%,0) scale(.95)}}
+@keyframes ndsr-sheen{to{background-position:-240% 0}}
+
+/* ambient background */
+html body main.admin-shell .admin-main{position:relative;isolation:isolate}
+html body main.admin-shell .admin-main::before,html body main.admin-shell .admin-main::after{content:"";position:fixed;z-index:-1;pointer-events:none;width:72vmax;height:72vmax;border-radius:50%;will-change:transform}
+html body main.admin-shell .admin-main::before{inset-block-start:-26vmax;inset-inline-end:-20vmax;background:radial-gradient(closest-side,#2bb3a92e,#164e8f14 55%,transparent);animation:ndsr-aurora-a 26s ease-in-out infinite}
+html body main.admin-shell .admin-main::after{inset-block-end:-30vmax;inset-inline-start:-24vmax;background:radial-gradient(closest-side,#d4af3724,#164e8f0f 55%,transparent);animation:ndsr-aurora-b 32s ease-in-out infinite}
+
+/* headings */
+html body main.admin-shell .page-heading h1{background:linear-gradient(100deg,#0a2342 0%,#164e8f 55%,#0a2342 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:clamp(24px,5.6vw,32px);letter-spacing:-.01em}
+html body main.admin-shell .eyebrow-admin{background:linear-gradient(90deg,#b18b32,#f2d676,#b18b32);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ndsr-sheen 7s linear infinite}
+
+/* cards */
+html body main.admin-shell :is(.leads-module,.pages-library-card,.content-editor-card,.content-list-card,.media-upload-card,.media-library-heading,.nav-editor-language,.market-settings-card,.activity-module-table-wrap,.redirects-table-wrap){border-radius:var(--nds-r);box-shadow:var(--nds-sh);border-color:#e3eaf2;transition:box-shadow .3s var(--nds-ease),translate .3s var(--nds-ease),border-color .3s}
+@media (hover:hover) and (pointer:fine){
+  html body main.admin-shell :is(.pages-library-card,.content-editor-card,.content-list-card,.market-settings-card,.nav-editor-language,.media-upload-card):hover{translate:0 -3px;box-shadow:var(--nds-sh-up);border-color:#164e8f33}
+}
+
+/* section entrance (overview keeps its own motion) */
+html body main.admin-shell .admin-content:not(.is-overview)>*{animation:ndsr-in .55s var(--nds-ease) both}
+html body main.admin-shell .admin-content:not(.is-overview)>:nth-child(2){animation-delay:.06s}
+html body main.admin-shell .admin-content:not(.is-overview)>:nth-child(3){animation-delay:.12s}
+html body main.admin-shell .admin-content:not(.is-overview)>:nth-child(4){animation-delay:.18s}
+html body main.admin-shell .admin-content:not(.is-overview)>:nth-child(n+5){animation-delay:.24s}
+
+/* buttons, fields, tables */
+html body main.admin-shell :is(.gold-button,.outline-button,.tb-cta){transition:translate .2s var(--nds-ease),box-shadow .25s,scale .15s}
+html body main.admin-shell :is(.gold-button,.outline-button):hover{translate:0 -2px}
+html body main.admin-shell .gold-button:hover{box-shadow:0 16px 28px -14px #d4af37}
+html body main.admin-shell :is(.gold-button,.outline-button,.tb-cta,.icon-button):active{scale:.97}
+html body main.admin-shell :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus-visible{outline:none;border-color:#164e8f;box-shadow:0 0 0 3px #164e8f22,0 0 0 6px #d4af3724}
+html body main.admin-shell :is(.leads-table tbody tr,.redirects-table-wrap tbody tr,.activity-module-table-wrap tbody tr):hover td{background:#f4f8fc}
+
+/* mobile */
+@media (max-width:760px){
+  html body main.admin-shell :is(.gold-button,.outline-button){min-height:40px}
+}
+@media (max-width:420px){
+  html body main.admin-shell .admin-topbar .tb-cta{display:none}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html body main.admin-shell .admin-main::before,html body main.admin-shell .admin-main::after{animation:none}
+  html body main.admin-shell .eyebrow-admin{animation:none}
+  html body main.admin-shell .admin-content:not(.is-overview)>*{animation:none}
+}

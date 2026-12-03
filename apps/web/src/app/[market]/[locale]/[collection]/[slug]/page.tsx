@@ -50,12 +50,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: resolved.item.seo_title || resolved.item.title,
     description: resolved.item.seo_description || resolved.item.summary || undefined,
-    alternates: { canonical: `/${resolved.market}/${resolved.locale}/${resolved.collection}/${resolved.item.slug}` },
+    alternates: { canonical: `${resolved.locale === "en" ? "/en" : ""}/${resolved.collection}/${resolved.item.slug}`, languages: { ar: `/${resolved.collection}/${resolved.item.slug}`, en: `/en/${resolved.collection}/${resolved.item.slug}` } },
     openGraph: {
       type: resolved.collection === "articles" ? "article" : "website",
       siteName: "NDS Technology",
       locale: resolved.locale === "ar" ? "ar_AR" : "en_US",
-      url: `/${resolved.market}/${resolved.locale}/${resolved.collection}/${resolved.item.slug}`,
+      url: `${resolved.locale === "en" ? "/en" : ""}/${resolved.collection}/${resolved.item.slug}`,
       title: resolved.item.seo_title || resolved.item.title,
       description: resolved.item.seo_description || resolved.item.summary || undefined,
       ...(resolved.item.image ? { images: [{ url: resolved.item.image.url, alt: resolved.item.image.alt }] } : {})

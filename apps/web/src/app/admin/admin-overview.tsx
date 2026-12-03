@@ -5,6 +5,8 @@ import { Icon } from "./admin-icons";
 import { loadLeads, loadOverview, type LeadRow, type OverviewData } from "./admin-data";
 import { useLeads } from "./admin-leads-live";
 import type { AdminLocale } from "./admin-i18n";
+import OvInsights from "./admin-insights";
+import "./admin-command.css";
 
 const STATUS = ["draft", "in_review", "approved", "scheduled", "published"] as const;
 type StatusKey = (typeof STATUS)[number];
@@ -524,6 +526,8 @@ export default function Overview({ onNavigate, locale, userName = "" }: { onNavi
           </ul>
         )}
       </section>
+      <OvInsights onNavigate={onNavigate} locale={locale} />
+
       <div className="ov-below">
 <section className="ov-card" style={rise(11)}>
           <Head icon="pulse" tone="rose" title={t.activity} onGo={() => go("activity")} open={t.open} />

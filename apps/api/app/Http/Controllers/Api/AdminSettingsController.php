@@ -47,12 +47,32 @@ class AdminSettingsController extends Controller
             'settings.whatsapp_url' => ['nullable', 'url', 'max:500'],
             'settings.linkedin_url' => ['nullable', 'url', 'max:500'],
             'settings.instagram_url' => ['nullable', 'url', 'max:500'],
+            'settings.sections' => ['sometimes', 'nullable', 'array', function (string $attribute, mixed $value, \Closure $fail): void {
+                if ($value !== null && strlen((string) json_encode($value)) > 300000) {
+                    $fail('The site sections are too large.');
+                }
+            }],
         ]);
         abort_unless($request->user()->coversMarkets([$validated['market']]), 403);
 
+        $settings = $validated['settings'];
+        $current = SiteSetting::query()
+            ->where('market', $validated['market'])
+            ->where('locale', $validated['locale'])
+            ->first()?->settings;
+        // Public site sections live next to the contact details; saving those must never wipe them.
+        if (! array_key_exists('sections', $settings)) {
+            $kept = is_array($current) ? ($current['sections'] ?? null) : null;
+            if (is_array($kept) && $kept !== []) {
+                $settings['sections'] = $kept;
+            }
+        } elseif (empty($settings['sections'])) {
+            unset($settings['sections']);
+        }
+
         $record = SiteSetting::query()->updateOrCreate(
             ['market' => $validated['market'], 'locale' => $validated['locale']],
-            ['settings' => $validated['settings'], 'updated_by' => $request->user()->id]
+            ['settings' => $settings, 'updated_by' => $request->user()->id]
         );
 
         return response()->json(['data' => [

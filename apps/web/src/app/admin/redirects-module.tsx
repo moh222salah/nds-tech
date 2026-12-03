@@ -3,7 +3,8 @@
 import type { CSSProperties, FormEvent } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getAdminLocale } from "./admin-tr";
-import SeoAudit, { LOCALES, SerpModal, fieldLevels, itemTitle, levelOfScore, scoreItem, type SeoItem } from "./seo-audit";
+import SeoAudit, { LOCALES, fieldLevels, itemTitle, levelOfScore, scoreItem, type SeoItem } from "./seo-audit";
+import SeoEditor, { SeoIssues, type SeoPatch } from "./seo-editor";
 import "./admin-seo.css";
 
 type Redirect = { id: number; source_path: string; destination: string; status_code: number; is_active: boolean; created_at: string };
@@ -261,6 +262,18 @@ export default function RedirectsModule({ permissions }: { permissions: string[]
     return Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", year: "numeric" }).format(date);
   }
 
+  function applySaved(key: string, patch: SeoPatch) {
+    setSeo((current) => current.map((item) => {
+      if (item.key !== key) return item;
+      const next = { ...item.translations };
+      for (const [locale, values] of Object.entries(patch)) {
+        if (next[locale]) next[locale] = { ...next[locale], seo_title: values.seo_title, seo_description: values.seo_description };
+      }
+      return { ...item, translations: next };
+    }));
+  }
+  const previewItem = preview ? (seo.find((item) => item.key === preview.key) ?? preview) : null;
+
   const tone = levelOfScore(metrics.score);
   const ringColor = tone === "good" ? "#2bb3a9" : tone === "warn" ? "#d4af37" : "#e5646a";
   const segs = [
@@ -326,7 +339,7 @@ export default function RedirectsModule({ permissions }: { permissions: string[]
         {priorities.length === 0 ? <p className="sx-empty sm">{metrics.total === 0 ? t("لا توجد بيانات بعد.", "No data yet.") : t("كل العناصر مكتملة. عمل ممتاز!", "Everything is complete. Great work!")}</p> : <ul className="sx-prio">{priorities.map(({ item, score }) => <li key={item.key}><button type="button" onClick={() => setPreview(item)}>
           <span className={"sx-sring sm " + levelOfScore(score)} style={{ "--p": score } as CSSProperties}><em>{score}</em></span>
           <span className="sx-ptxt"><strong>{itemTitle(item, en)}</strong><small dir="ltr">/{item.slug.replace(/^\/+/, "")}</small></span>
-          <span className="sx-go">{t("معاينة", "Preview")}</span></button></li>)}</ul>}
+          <span className="sx-go">{t("تحرير", "Edit")}</span></button></li>)}</ul>}
       </div>
 
       <div className="sx-card">
@@ -339,6 +352,8 @@ export default function RedirectsModule({ permissions }: { permissions: string[]
         </div>)}</div>
       </div>
     </div>
+
+    <SeoIssues items={seo} canManage={canManage} onOpen={setPreview} onApplied={applySaved} />
 
     <SeoAudit items={seo} loading={loading} error={seoError} onRetry={() => void load()} onPreview={setPreview} />
 
@@ -390,6 +405,6 @@ export default function RedirectsModule({ permissions }: { permissions: string[]
       {shown.length > 10 && <button type="button" className="sx-more" onClick={() => setLimit((value) => (value >= shown.length ? 10 : value + 10))}>{limit >= shown.length ? t("عرض أقل", "Show less") : t("عرض المزيد ...", "Show more ...") + " (" + (shown.length - limit) + ")"}</button>}
     </div>
 
-    {preview && <SerpModal key={preview.key} item={preview} onClose={() => setPreview(null)} />}
+    {previewItem && <SeoEditor key={previewItem.key} item={previewItem} canManage={canManage} onClose={() => setPreview(null)} onSaved={applySaved} />}
   </section>;
 }

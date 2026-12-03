@@ -19,9 +19,9 @@ type Tab = "roles" | "sections" | "perms";
 type Pair = [string, string];
 
 const SECTION_LABELS: Record<string, Pair> = {
-  pages: ["صفحات الموقع", "Site pages"], navigation: ["القوائم والتذييل", "Menus & footer"], services: ["الخدمات والحلول", "Services & solutions"],
+  appearance: ["مظهر الواجهة", "Site appearance"], pages: ["الصفحات والمحتوى", "Pages & content"], navigation: ["القوائم والتذييل", "Menus & footer"], services: ["الخدمات والحلول", "Services & solutions"],
   industries: ["القطاعات", "Industries"], projects: ["المشروعات ودراسات الحالة", "Projects & case studies"], news: ["الأخبار والمقالات", "News & articles"],
-  media: ["مكتبة الوسائط", "Media library"], leads: ["النماذج والعملاء المحتملون", "Forms & leads"], seo: ["SEO والتحويلات", "SEO & redirects"],
+  media: ["مكتبة الوسائط", "Media library"], leads: ["النماذج والعملاء المحتملون", "Forms & leads"], seo: ["تحسين الـ SEO والظهور الرقمي", "SEO Optimization & Digital Visibility"],
   markets: ["الأسواق واللغات", "Markets & languages"], users: ["المستخدمون والصلاحيات", "Users & permissions"], publishing: ["النشر والإصدارات", "Publishing & versions"],
   activity: ["سجل النشاط", "Activity log"]
 };

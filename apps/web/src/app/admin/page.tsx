@@ -16,6 +16,7 @@ import "./admin-leads.css";
 import "./admin-v3.css";
 import "./admin-appearance.css";
 import "./admin-logo.css";
+import "./admin-redesign.css";
 
 export const metadata: Metadata = {
   title: ndsTitle("Dashboard"),
