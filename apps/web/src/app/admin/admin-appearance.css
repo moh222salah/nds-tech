@@ -116,6 +116,20 @@ main.admin-shell[dir=rtl] .ap-switch input:checked + i::after{translate:-16px 0}
 .ap-pv[data-device=mobile] .ap-pv-actions span{font-size:3.8cqi;padding:2.6cqi 5cqi}
 .ap-pv[data-device=mobile] .ap-pv-nav b{font-size:6cqi}
 
+/* Admin-only hero preview: match the Pages & Content surface without changing public-site settings. */
+.ap-pv{background:#f6f8fb;color:#53647a}
+.ap-pv-img{opacity:.04}
+.ap-pv-shade{background:rgba(246,248,251,.96)}
+.ap-pv-nav{color:#0a2342}
+.ap-pv-nav span{background:#0a234259}
+.ap-pv-badge{color:#164e8f;border-color:#164e8f55;background:#164e8f0d}
+.ap-pv h3{color:#0a2342;text-shadow:none}
+.ap-pv h3 .ac{color:#164e8f}
+.ap-pv-lead{color:#53647a}
+.ap-pv-actions .p{background:#d4af37;color:#0a2342}
+.ap-pv-actions .s{color:#164e8f;border-color:#164e8f66;background:#ffffffbf}
+
+
 .ap-toast{position:fixed;z-index:90;bottom:24px;inset-inline-start:50%;translate:-50% 0;padding:11px 20px;border-radius:14px;font-size:13px;font-weight:700;color:#fff;box-shadow:0 24px 44px -20px #0a2342aa;animation:ov-pop .2s}
 .ap-toast.ok{background:#1f9d62}.ap-toast.bad{background:#c0392b}
 
@@ -124,7 +138,6 @@ main.admin-shell[dir=rtl] .ap-switch input:checked + i::after{translate:-16px 0}
 @media (prefers-reduced-motion:reduce){.ap,.ap-toast,.ap-state-pill i{animation:none!important}}
 
 /* night mode: the invert layer must not flip the preview and thumbnails */
-html[data-admin-theme="dark"] main.admin-shell .ap-pv,
 html[data-admin-theme="dark"] main.admin-shell .ap-thumb img,
 html[data-admin-theme="dark"] main.admin-shell .ap-focal img{filter:invert(1) hue-rotate(180deg)}
 
