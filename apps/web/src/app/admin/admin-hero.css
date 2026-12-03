@@ -66,6 +66,3 @@ html body main.admin-shell .admin-content .page-heading .gold-button:hover{trans
 
 /* overview keeps its own command-center hero: hide the section hero there (must out-rank the hero rule above) */
 html body main.admin-shell .admin-content.is-overview>.page-heading{display:none!important}
-
-/* appearance section colour */
-html body main.admin-shell .admin-content .page-heading[data-section="appearance"]{--ph-b:#5a3d8f;--ph-g:#d4af37}
