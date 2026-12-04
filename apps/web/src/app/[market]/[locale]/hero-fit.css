@@ -1,0 +1,19 @@
+/* Phones and tablets held upright: header, globe and the whole card fit the first screen, above the bottom bar. */
+@media (max-width: 900px) and (orientation: portrait) {
+  main[data-home] section[data-hero] { min-height: 0; }
+  main[data-home] section[data-hero] [class*="heroInner"] { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 100svh; padding-top: 62px; padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+  /* the globe takes whatever height the card leaves */
+  main[data-home] section[data-hero] canvas[role], main[data-home] section[data-hero] canvas[aria-hidden] { flex: 1 1 0; align-self: center; width: auto; height: 0; min-height: 104px; max-width: 100%; max-height: min(76vw, 320px); margin: 0; aspect-ratio: 1; contain: size; }
+  main[data-home] section[data-hero] [class*="heroText"] { flex: none; padding: 12px 14px 14px; border-radius: 22px; }
+  main[data-home] section[data-hero] [class*="badge"] { padding: 4px 13px; font-size: 10.5px; }
+  main[data-home] section[data-hero] h1 { margin: 6px 0 4px; font-size: clamp(23px, min(8.4vw, 4.8svh), 40px); line-height: 1.34; }
+  main[data-home] section[data-hero] .nds-rotator { margin-bottom: 0; font-size: 14.5px; line-height: 1.7; }
+  main[data-home] section[data-hero] p[data-hx="lead"][data-vp="m"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 4px 0 0; font-size: 13px; line-height: 1.7; }
+  main[data-home] section[data-hero] [class*="actions"] { margin-top: 10px; gap: 8px; }
+  main[data-home] section[data-hero] [class*="actions"] a { min-height: 46px; padding-block: 4px; border-radius: 14px; font-size: 12.5px; line-height: 1.35; }
+  main[data-home] section[data-hero] [class*="trust"] { gap: 6px; margin-top: 10px; }
+  main[data-home] section[data-hero] [class*="trust"] li { padding: 4px 11px; font-size: 11px; }
+}
+@media (max-width: 900px) and (orientation: portrait) and (max-height: 620px) {
+  main[data-home] section[data-hero] [class*="trust"] { display: none; }
+}

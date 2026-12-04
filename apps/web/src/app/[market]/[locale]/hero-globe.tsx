@@ -146,7 +146,7 @@ export default function HeroGlobe({ locale, labels = true }: { locale: LocaleCod
         context.shadowBlur = 0;
       });
 
-      const title = Math.max(compact ? 14 : 12, size * .03);
+      const title = compact ? Math.max(10, Math.min(Math.max(14, size * .03), size * .052)) : Math.max(12, size * .03);
       const sub = title * .74;
       const family = getComputedStyle(canvas!).fontFamily;
       context.textAlign = "center";

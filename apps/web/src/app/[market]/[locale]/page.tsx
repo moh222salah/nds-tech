@@ -36,6 +36,7 @@ import "./hero-mobile.css";
 import MobileFx from "./mobile-fx";
 import "./hero-mobile-content.css";
 import "./perf-mobile.css";
+import "./hero-fit.css";
 import WhyNds from "./why-nds";
 import { sectionContent } from "@/lib/site-sections";
 import ErpShowcase from "./erp-showcase";
