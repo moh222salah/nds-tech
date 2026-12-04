@@ -49,3 +49,8 @@ html body main.admin-shell :is(.leads-table tbody tr,.redirects-table-wrap tbody
   html body main.admin-shell .eyebrow-admin{animation:none}
   html body main.admin-shell .admin-content:not(.is-overview)>*{animation:none}
 }
+
+/* placeholder while a section's code is downloading */
+.section-loading { min-height: 240px; border-radius: 20px; background: linear-gradient(100deg, #8aa0bd14 30%, #8aa0bd33 50%, #8aa0bd14 70%) 0 0 / 220% 100%; animation: sectionLoading 1s linear infinite; }
+@keyframes sectionLoading { to { background-position: -220% 0; } }
+@media (prefers-reduced-motion: reduce) { .section-loading { animation: none; } }

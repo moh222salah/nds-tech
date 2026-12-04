@@ -105,7 +105,7 @@ export default function LoginForm({ locale }: { locale: LoginLocale }) {
 
       creds.current = { email: "", password: "" };
       setDone(true);
-      window.setTimeout(() => window.location.assign("/admin"), 650);
+      window.location.replace("/admin");
     } catch {
       fail(t.errServer);
     } finally {

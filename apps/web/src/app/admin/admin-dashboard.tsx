@@ -1,31 +1,41 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { ADMIN_SCREEN_TITLES, ndsTitle } from "@/lib/page-title";
-import LeadsModule from "./leads-module";
-import ContentModule from "./content-module";
-import MediaModule from "./media-module";
-import UsersModule from "./users-module";
-import NavigationModule from "./navigation-module";
-import RedirectsModule from "./redirects-module";
-import MarketSettingsModule from "./market-settings-module";
-import ActivityModule from "./activity-module";
-import PublishingModule from "./publishing-module";
-import SecurityModule from "./security-module";
+// Section styles stay in the first load so their order against the shared admin styles does not change.
+import "./admin-activity.css";
+import "./admin-users.css";
+import "./admin-security.css";
+import "./admin-seo.css";
+import "./site-content.css";
 import AdminGeo from "./admin-geo";
 import { adminText, overviewText, type AdminLocale } from "./admin-i18n";
 import { AdminLocaleProvider } from "./admin-locale";
 import { AdminCollapseToggle, AdminThemeToggle } from "./admin-chrome";
 import { Icon, navIcon } from "./admin-icons";
 import "./admin-hero.css";
-import PagesHub from "./pages-hub";
 import "./pages-hub.css";
 import AdminSearch from "./admin-search";
 import AdminBell from "./admin-bell";
 import Overview from "./admin-overview";
-import AppearanceModule from "./admin-appearance";
 import { requestLead } from "./admin-nav-state";
 import { tr, setAdminLocale } from "./admin-tr";
+
+// Each section is downloaded when it is first opened, so the dashboard appears sooner after sign-in.
+const sectionLoading = () => <div className="section-loading" role="status" aria-label="Loading" />;
+const LeadsModule = dynamic(() => import("./leads-module"), { loading: sectionLoading });
+const ContentModule = dynamic(() => import("./content-module"), { loading: sectionLoading });
+const MediaModule = dynamic(() => import("./media-module"), { loading: sectionLoading });
+const UsersModule = dynamic(() => import("./users-module"), { loading: sectionLoading });
+const NavigationModule = dynamic(() => import("./navigation-module"), { loading: sectionLoading });
+const RedirectsModule = dynamic(() => import("./redirects-module"), { loading: sectionLoading });
+const MarketSettingsModule = dynamic(() => import("./market-settings-module"), { loading: sectionLoading });
+const ActivityModule = dynamic(() => import("./activity-module"), { loading: sectionLoading });
+const PublishingModule = dynamic(() => import("./publishing-module"), { loading: sectionLoading });
+const SecurityModule = dynamic(() => import("./security-module"), { loading: sectionLoading });
+const PagesHub = dynamic(() => import("./pages-hub"), { loading: sectionLoading });
+const AppearanceModule = dynamic(() => import("./admin-appearance"), { loading: sectionLoading });
 
 type PageListItem = { id: number; slug: string; type: string; status: string; market_scope: string[]; translations: Array<{ locale: string; title: string; summary?: string; body?: Record<string, unknown> | null; seo_title?: string | null; seo_description?: string | null }> };
 
