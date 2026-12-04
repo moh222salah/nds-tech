@@ -15,6 +15,8 @@ export default function HeroStage({ market, locale }: { market: MarketCode; loca
     const context = canvas?.getContext("2d");
     if (!canvas || !hero || !context) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Phones: MobileFx already draws a constellation; a second full-screen canvas only costs frames and battery.
+    if (window.matchMedia("(max-width: 900px)").matches) return;
 
     let width = 0, height = 0, frame = 0, visible = true;
     const lite = window.innerWidth < 900 || (navigator.hardwareConcurrency || 8) <= 4;

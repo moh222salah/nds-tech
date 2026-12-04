@@ -139,7 +139,7 @@ export default function HeroGlobe({ locale, labels = true }: { locale: LocaleCod
         const head = project(along(from, to, lift, still ? .5 : (seconds * .22 + index * .17) % 1), yaw);
         context.fillStyle = "#ffe8a3";
         context.shadowColor = "#d4af37";
-        context.shadowBlur = 14;
+        context.shadowBlur = compact ? 0 : 14;
         context.beginPath();
         context.arc(head.x, head.y, bright ? 3 : 2, 0, Math.PI * 2);
         context.fill();
@@ -213,7 +213,7 @@ export default function HeroGlobe({ locale, labels = true }: { locale: LocaleCod
         context.strokeStyle = "rgba(4,16,38,.55)";
         context.strokeText(name, cx, cy);
         context.shadowColor = `rgba(${accent},.9)`;
-        context.shadowBlur = 16;
+        context.shadowBlur = compact ? 0 : 16;
         context.fillStyle = shine;
         context.fillText(name, cx, cy);
         context.restore();
@@ -222,13 +222,17 @@ export default function HeroGlobe({ locale, labels = true }: { locale: LocaleCod
       canvas!.dataset.ready = "true";
     }
 
+    let last = 0;
     function loop(time: number) {
-      draw(time);
+      if (!compact || time - last >= 32) {
+        last = time;
+        draw(time);
+      }
       frame = !still && visible ? requestAnimationFrame(loop) : 0;
     }
 
     function resize() {
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const ratio = Math.min(window.devicePixelRatio || 1, window.matchMedia("(max-width: 900px)").matches ? 1.5 : 2);
       size = canvas!.clientWidth;
       compact = window.matchMedia("(max-width: 900px)").matches;
       canvas!.width = size * ratio;

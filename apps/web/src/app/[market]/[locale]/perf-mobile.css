@@ -3,3 +3,31 @@ main[data-home] > section:not([data-hero]):not(:first-of-type) {
   content-visibility: auto;
   contain-intrinsic-size: auto 720px;
 }
+
+/* ---------- phones: same look, far less work per frame ---------- */
+@media (max-width: 900px) {
+  /* the particle layer moves with transform, not top */
+  main[data-home] [data-hero] .mfx-scan { top: 0; translate: 0 -120px; animation-name: mfxScanLite; }
+  /* soft orbs from a gradient instead of a 60px blur filter */
+  main[data-home] [data-hero] .mfx-orb { filter: none; }
+  main[data-home] [data-hero] .mfx-o1 { background: radial-gradient(closest-side, #1d6fc466, transparent); }
+  main[data-home] [data-hero] .mfx-o2 { background: radial-gradient(closest-side, #d4af3740, transparent); }
+  /* no drop-shadow around a canvas that redraws, and no live blur over moving layers */
+  main[data-home] section[data-hero] canvas[role="img"] { filter: none; }
+  main[data-home] section[data-hero] :is([class*="heroText"], [class*="badge"], [class*="secondary"], [data-hx="ticker"]) { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  main[data-home] section[data-hero] [class*="heroText"] { background: linear-gradient(165deg, #0b2547b8, #0b254780 60%); }
+  /* full-screen layers that repainted every frame: kept, but still */
+  main[data-home] section[data-hero]::before { animation: none; }
+  main[data-home] section[data-hero] [data-hx="aurora"] { animation: none; mix-blend-mode: normal; }
+  main[data-home] section[data-hero] > [class*="spot"]::after { display: none; }
+  /* repaint-every-frame loops */
+  main[data-home] section[data-hero] [class*="primary"] { animation: none; }
+  main[data-home] section[data-hero] [class*="secondary"] { animation: none; }
+}
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  /* The headline is the largest paint: it is visible from the first frame and only slides into place. */
+  main[data-home] [data-hero] [data-hx="title"] > span,
+  main[data-home] [data-hero] [data-hx="title"] > span[data-accent] { animation: ndsWordLite .7s cubic-bezier(.2,.8,.2,1) both; }
+}
+@keyframes ndsWordLite { from { translate: 0 .35em; } }
+@keyframes mfxScanLite { to { translate: 0 100svh; } }
