@@ -88,7 +88,8 @@ export async function middleware(request: NextRequest) {
   }
 
   const path = request.nextUrl.pathname;
-  if (!/^\/(?:admin|api|_next)(?:\/|$)/.test(path) && !/\.[a-z0-9]+$/i.test(path)) {
+  const isLocalizedMarketPath = /^\/(?:sa|eg)\/(?:ar|en)(?:\/|$)/.test(path);
+  if (!isLocalizedMarketPath && !/^\/(?:admin|api|_next)(?:\/|$)/.test(path) && !/\.[a-z0-9]+$/i.test(path)) {
     const english = path === "/en" || path.startsWith("/en/");
     const rest = english ? path.slice(3) : path;
     const target = request.nextUrl.clone();
