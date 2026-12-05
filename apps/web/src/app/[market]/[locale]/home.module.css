@@ -577,18 +577,21 @@
 :global(html[data-theme="light"]) .header.header.headerOpen { background: #fffffff0; }
 
 
-/* Mobile ticker: sticky within the hero flow, so it never covers the card or following sections. */
+/* Mobile ticker stays in the hero's document flow: no fixed/sticky behavior,
+   no overlay on the hero card, and it scrolls away with the hero instead of reappearing. */
 @media (max-width: 900px) {
   .ticker {
-    position: sticky;
-    z-index: 39;
-    bottom: calc(56px + env(safe-area-inset-bottom));
+    position: relative;
+    inset: auto;
+    z-index: 2;
+    flex: 0 0 auto;
     width: 100%;
     min-height: 42px;
-    padding-right: 58px;
+    margin-top: 0;
+    overflow: hidden;
     border-top: 1px solid #ffffff24;
     border-bottom: 1px solid #ffffff24;
-    background: rgba(7, 22, 45, .94);
+    background: linear-gradient(110deg, rgba(7, 22, 45, .96), rgba(16, 54, 94, .94) 52%, rgba(7, 22, 45, .96));
     -webkit-backdrop-filter: blur(18px) saturate(1.4);
     backdrop-filter: blur(18px) saturate(1.4);
     box-shadow: 0 -8px 24px -16px #000a, inset 0 1px #ffffff12;
@@ -598,7 +601,7 @@
 }
 :global(html[data-theme="light"]) .ticker {
   border-color: #0a23421c;
-  background: rgba(242, 247, 253, .96);
+  background: linear-gradient(110deg, rgba(239, 246, 255, .98), rgba(224, 238, 253, .96) 52%, rgba(239, 246, 255, .98));
   box-shadow: 0 -8px 24px -16px #0a234233, inset 0 1px #ffffff;
 }
 :global(html[data-theme="light"]) .ticker li { color: #35516f; }
