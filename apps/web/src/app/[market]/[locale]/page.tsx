@@ -139,15 +139,15 @@ export default async function LocalizedHomePage({ params }: PageProps) {
   // Highlights the last words of the headline; the text itself stays the CMS title.
   const look = await getHeroAppearance(market);
   const copyOver = look.texts[locale];
-  const heroTitle = copyOver.title.trim() || hero.title;
-  const heroSummary = copyOver.summary.trim() || hero.summary;
+  const heroTitle = isArabic ? "NDS تبني لك" : copyOver.title.trim() || hero.title;
+  const heroSummary = isArabic ? "أنظمة ERP متكاملة، فوترة إلكترونية متوافقة مع ZATCA، تطبيقات جوال ومنصات رقمية، أتمتة العمليات وربط الأنظمة." : copyOver.summary.trim() || hero.summary;
   const heroEyebrow = copyOver.eyebrow.trim() || hero.eyebrow;
   const words = heroTitle.split(" ");
   const mvLook = look.mobile;
   const mvText = mvLook.texts[locale];
   const mvEyebrow = mvText.eyebrow.trim();
-  const mvTitle = mvText.title.trim();
-  const mvSummary = mvText.summary.trim();
+  const mvTitle = isArabic ? heroTitle : mvText.title.trim();
+  const mvSummary = isArabic ? heroSummary : mvText.summary.trim();
   const mvWords = mvTitle.split(" ");
 
   return (
@@ -182,7 +182,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
                 ))}
               </h1>
             )}
-            <HeroRotator market={market} locale={locale} />
+            {!isArabic && <HeroRotator market={market} locale={locale} /> }
             <p className={home.lead} data-hx="lead" data-vp={mvSummary ? "d" : undefined}>{heroSummary}</p>
             {mvSummary && <p className={home.lead} data-hx="lead" data-vp="m">{mvSummary}</p>}
             {site.tagline && <p className={home.tagline} data-hx="tagline">{site.tagline}</p>}

@@ -125,3 +125,8 @@
   :global(html[data-theme="light"]) .sheet { background: #f5f8fc; }
   :global(html[data-theme="dark"]) .sheet { background: #0b2040; }
 }
+
+
+/* The More action is an accessible hamburger control, not a text tab. */
+.moreTab { gap: 0; }
+.moreTab svg { width: 25px; height: 25px; stroke-width: 2.1; }
