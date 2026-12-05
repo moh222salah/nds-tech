@@ -5,7 +5,7 @@ main[data-home] > section:not([data-hero]):not(:first-of-type) {
 }
 
 /* ---------- phones: same look, far less work per frame ---------- */
-@media (max-width: 900px), (hover: none) and (pointer: coarse) {
+@media (max-width: 900px) {
   /* the particle layer moves with transform, not top */
   main[data-home] [data-hero] .mfx-scan { top: 0; translate: 0 -120px; animation-name: mfxScanLite; }
   /* soft orbs from a gradient instead of a 60px blur filter */
@@ -24,7 +24,7 @@ main[data-home] > section:not([data-hero]):not(:first-of-type) {
   main[data-home] section[data-hero] [class*="primary"] { animation: none; }
   main[data-home] section[data-hero] [class*="secondary"] { animation: none; }
 }
-@media (max-width: 900px) and (prefers-reduced-motion: no-preference), (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
   /* The headline is the largest paint: it is visible from the first frame and only slides into place. */
   main[data-home] [data-hero] [data-hx="title"] > span,
   main[data-home] [data-hero] [data-hx="title"] > span[data-accent] { animation: ndsWordLite .7s cubic-bezier(.2,.8,.2,1) both; }
