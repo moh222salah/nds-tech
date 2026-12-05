@@ -27,3 +27,51 @@
 @media (prefers-reduced-motion: reduce) {
   main[data-home] section[data-hero] [class*="heroText"]::before { animation: none; }
 }
+
+
+/* Arabic hero: keep the brand promise on line one and animate one service line below it. */
+main[data-home] section[data-hero] .nds-rotator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  max-width: 100%;
+  margin: 10px auto 0;
+  text-align: center;
+  line-height: 1.55;
+}
+main[data-home] section[data-hero] .nds-rotator > span:first-child {
+  color: #fff;
+  font-size: clamp(25px, 5.2vw, 38px);
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: 1.25;
+  text-wrap: nowrap;
+  text-shadow: 0 3px 18px #07182dcc;
+}
+main[data-home] section[data-hero] .nds-rotator > strong {
+  display: block;
+  min-height: 1.7em;
+  max-width: 100%;
+  color: #d4af37;
+  font-size: clamp(15px, 2.5vw, 21px);
+  font-weight: 700;
+  line-height: 1.65;
+  text-wrap: balance;
+  animation: ndsHeroServiceIn .55s cubic-bezier(.2,.8,.2,1) both;
+  text-shadow: 0 2px 16px #07182dcc;
+}
+@keyframes ndsHeroServiceIn {
+  from { opacity: 0; transform: translateY(12px); filter: blur(5px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+@media (max-width: 900px) {
+  main[data-home] section[data-hero] .nds-rotator { gap: 4px; margin-top: 7px; }
+  main[data-home] section[data-hero] .nds-rotator > span:first-child { font-size: clamp(25px, 7.2vw, 33px); }
+  main[data-home] section[data-hero] .nds-rotator > strong { max-width: 34ch; font-size: clamp(14px, 4vw, 17px); line-height: 1.6; }
+}
+@media (prefers-reduced-motion: reduce) {
+  main[data-home] section[data-hero] .nds-rotator > strong { animation: none; }
+}
