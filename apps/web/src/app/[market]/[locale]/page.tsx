@@ -182,9 +182,9 @@ export default async function LocalizedHomePage({ params }: PageProps) {
                 ))}
               </h1>
             )}
-            {!isArabic && <HeroRotator market={market} locale={locale} /> }
-            <p className={home.lead} data-hx="lead" data-vp={mvSummary ? "d" : undefined}>{heroSummary}</p>
-            {mvSummary && <p className={home.lead} data-hx="lead" data-vp="m">{mvSummary}</p>}
+            <HeroRotator market={market} locale={locale} />
+            {!isArabic && <p className={home.lead} data-hx="lead" data-vp={mvSummary ? "d" : undefined}>{heroSummary}</p>}
+            {!isArabic && mvSummary && <p className={home.lead} data-hx="lead" data-vp="m">{mvSummary}</p>}
             {site.tagline && <p className={home.tagline} data-hx="tagline">{site.tagline}</p>}
             <ul className={home.trust}>
               {ticker[market].slice(0, 4).map((item) => <li key={item}>{item}</li>)}
