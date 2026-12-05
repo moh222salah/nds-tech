@@ -605,3 +605,52 @@
   box-shadow: 0 -8px 24px -16px #0a234233, inset 0 1px #ffffff;
 }
 :global(html[data-theme="light"]) .ticker li { color: #35516f; }
+
+
+/* NDS HEADER V3: shorter bar and the same living logo treatment as the login screen. */
+@keyframes ndsHeaderLogoFloat { 50% { translate: 0 -3px; } }
+@keyframes ndsHeaderLogoHalo { 50% { opacity: .9; scale: 1.12; } }
+@keyframes ndsHeaderLogoGlint { from { background-position: 170% 0; } to { background-position: -70% 0; } }
+.headerRow { min-height: 62px; padding-block: 7px; }
+.brand { position: relative; isolation: isolate; animation: ndsHeaderLogoFloat 6s ease-in-out infinite; transition: scale .3s; }
+.brand:hover { scale: 1.035; }
+.brand::before {
+  content: ""; position: absolute; inset: -18% -14%; z-index: -1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, #40cfc94d, #2878d022 55%, transparent);
+  filter: blur(10px); opacity: .65; animation: ndsHeaderLogoHalo 5s ease-in-out infinite;
+}
+.brand img {
+  position: relative; z-index: 1; display: block; height: 40px; width: auto;
+  filter: drop-shadow(0 0 10px #8fc4ff55) drop-shadow(0 0 2px #ffffff66) drop-shadow(0 7px 12px #0008);
+}
+@supports ((-webkit-mask-image: url("/x.png")) or (mask-image: url("/x.png"))) {
+  .brand::after {
+    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: linear-gradient(105deg, transparent 38%, #ffffffee 50%, transparent 62%) 170% 0 / 260% 100% no-repeat;
+    -webkit-mask: url("/images/nds-logo.png") center / 100% 100% no-repeat;
+    mask: url("/images/nds-logo.png") center / 100% 100% no-repeat;
+    animation: ndsHeaderLogoGlint 4.8s ease-in-out infinite;
+  }
+}
+@media (max-width: 900px) {
+  .headerRow { min-height: 52px; padding-block: 6px; }
+  .brand img { height: 32px; }
+  main[data-home][dir="rtl"] [data-hero] h1[data-hx="title"] {
+    white-space: nowrap;
+    font-size: clamp(26px, 7.4vw, 34px);
+    line-height: 1.3;
+  }
+  main[data-home][dir="rtl"] [data-hero] p[data-hx="lead"] {
+    max-width: 620px;
+    margin-inline: auto;
+    text-align: center;
+    text-wrap: pretty;
+  }
+}
+@media (max-width: 420px) {
+  .headerRow { padding-inline: 12px; }
+  .brand img { height: 29px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand, .brand::before, .brand::after { animation: none; }
+}
