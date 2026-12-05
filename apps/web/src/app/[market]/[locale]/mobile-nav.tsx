@@ -10,7 +10,7 @@ const icons = {
   solutions: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
   proposal: "M12 5v14M5 12h14",
   industries: "M3 21h18M5 21V9l5 3V9l5 3V5h4v16M8 17h1M13 17h1",
-  more: "M5 12h.01M12 12h.01M19 12h.01",
+  more: "M4 6h16M4 12h16M4 18h16",
   services: "M12 3 3 8l9 5 9-5zM3 13l9 5 9-5",
   erp: "M4 20V10M10 20V4M16 20v-7M22 20H2",
   why: "M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6zM8.5 12l2.5 2.5L16 9.5",
@@ -82,6 +82,10 @@ export default function MobileNav({ market, locale, navigation, whatsapp }: { ma
     { href: `${base}#contact`, icon: "contact", label: isArabic ? "تواصل معنا" : "Contact" }
   ];
 
+  const normalizeHref = (href: string) => href.startsWith("#") ? `${base}${href}` : href.startsWith("/") && !href.startsWith(base) ? `${base}${href}` : href.startsWith(base) ? href : `${base}/${href.replace(/^\//, "")}`;
+  const seenLinks = new Set(tiles.map((tile) => normalizeHref(tile.href)));
+  const uniqueNavigation = navigation.filter((item) => { const key = normalizeHref(item.href); if (seenLinks.has(key)) return false; seenLinks.add(key); return true; });
+
   return (
     <div className={styles.root} data-mobile-nav lang={locale} dir={isArabic ? "rtl" : "ltr"}>
       <nav className={styles.bar} aria-label={isArabic ? "التنقل السريع" : "Quick navigation"}>
@@ -91,8 +95,8 @@ export default function MobileNav({ market, locale, navigation, whatsapp }: { ma
           <i><Icon name="proposal" /></i><span>{isArabic ? "عرض سعر" : "Proposal"}</span>
         </a>
         {tab("sectors", `${base}#sectors`, "industries", isArabic ? "القطاعات" : "Industries")}
-        <button type="button" className={styles.tab} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
-          <Icon name="more" /><span>{isArabic ? "المزيد" : "More"}</span>
+        <button type="button" className={`${styles.tab} ${styles.moreTab}`} aria-label={isArabic ? "المزيد" : "More"} title={isArabic ? "المزيد" : "More"} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+          <Icon name="more" />
         </button>
       </nav>
       <dialog ref={sheet} className={styles.sheet} aria-label={isArabic ? "كل الأقسام" : "All sections"} onClose={() => setOpen(false)} onClick={(event) => { if (event.target === event.currentTarget || (event.target as Element).closest("a")) setOpen(false); }}>
@@ -104,9 +108,9 @@ export default function MobileNav({ market, locale, navigation, whatsapp }: { ma
           <div className={styles.tiles}>
             {tiles.map((tile) => <a href={tile.href} key={tile.href}><Icon name={tile.icon} /><span>{tile.label}</span></a>)}
           </div>
-          {navigation.length > 0 && (
+          {uniqueNavigation.length > 0 && (
             <div className={styles.links}>
-              {navigation.map((item) => <a href={item.href} key={item.href}>{item.label}</a>)}
+              {uniqueNavigation.map((item) => <a href={item.href} key={normalizeHref(item.href)}>{item.label}</a>)}
             </div>
           )}
           <div className={styles.switches}>
