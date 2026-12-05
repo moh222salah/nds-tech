@@ -2,6 +2,7 @@ import { getPublicSite } from "@/lib/content-api";
 import MobileNav from "./mobile-nav";
 import ProposalModal from "./request-proposal/proposal-modal";
 import WhatsAppFloat from "./whatsapp-float";
+import "./day-theme.css";
 
 type Props = { children: React.ReactNode; params: Promise<{ market: string; locale: string }> };
 
