@@ -37,9 +37,15 @@ const SecurityModule = dynamic(() => import("./security-module"), { loading: sec
 const PagesHub = dynamic(() => import("./pages-hub"), { loading: sectionLoading });
 const AppearanceModule = dynamic(() => import("./admin-appearance"), { loading: sectionLoading });
 
+const PipelineModule = dynamic(() => import("./pipeline-module"), { loading: sectionLoading });
+const ContactsModule = dynamic(() => import("./contacts-module"), { loading: sectionLoading });
+const ReportsModule = dynamic(() => import("./reports-module"), { loading: sectionLoading });
+const CalendarModule = dynamic(() => import("./calendar-module"), { loading: sectionLoading });
+const HealthModule = dynamic(() => import("./health-module"), { loading: sectionLoading });
+
 type PageListItem = { id: number; slug: string; type: string; status: string; market_scope: string[]; translations: Array<{ locale: string; title: string; summary?: string; body?: Record<string, unknown> | null; seo_title?: string | null; seo_description?: string | null }> };
 
-type SectionKey = "overview" | "appearance" | "pages" | "navigation" | "services" | "industries" | "projects" | "news" | "media" | "leads" | "seo" | "markets" | "users" | "publishing" | "activity" | "security";
+type SectionKey = "overview" | "appearance" | "pages" | "navigation" | "services" | "industries" | "projects" | "news" | "media" | "leads" | "seo" | "markets" | "users" | "publishing" | "activity" | "security" | "pipeline" | "contacts" | "reports" | "calendar" | "health";
 
 const navigation: { key: SectionKey; label: string; icon: string; group: string }[] = [
   { key: "overview", label: "نظرة عامة", icon: "◫", group: "مساحة العمل" },
@@ -52,13 +58,23 @@ const navigation: { key: SectionKey; label: string; icon: string; group: string 
   { key: "news", label: "الأخبار والمقالات", icon: "▥", group: "إدارة المحتوى" },
   { key: "media", label: "مكتبة الوسائط", icon: "▧", group: "إدارة المحتوى" },
   { key: "leads", label: "النماذج والعملاء المحتملون", icon: "◎", group: "التسويق والنمو" },
+  { key: "pipeline", label: "مسار المبيعات", icon: "◔", group: "التسويق والنمو" },
+  { key: "contacts", label: "دليل العملاء", icon: "♙", group: "التسويق والنمو" },
+  { key: "reports", label: "التقارير والتحليلات", icon: "◒", group: "التسويق والنمو" },
+  { key: "calendar", label: "تقويم المحتوى", icon: "◷", group: "التسويق والنمو" },
   { key: "seo", label: "تحسين الـ SEO والظهور الرقمي", icon: "⌕", group: "التسويق والنمو" },
   { key: "markets", label: "الأسواق واللغات", icon: "◎", group: "إعدادات النظام" },
   { key: "users", label: "المستخدمون والصلاحيات", icon: "♙", group: "إعدادات النظام" },
   { key: "publishing", label: "النشر والإصدارات", icon: "◷", group: "إعدادات النظام" },
   { key: "activity", label: "سجل النشاط", icon: "≋", group: "إعدادات النظام" },
+  { key: "health", label: "حالة الموقع والتكاملات", icon: "◈", group: "إعدادات النظام" },
   { key: "security", label: "أمان الحساب", icon: "◈", group: "إعدادات النظام" },
 ];
+
+// Sections added on top of existing data reuse the permission of that data.
+const SECTION_PERMISSION: Partial<Record<SectionKey, string>> = { pipeline: "leads.view", contacts: "leads.view", reports: "leads.view", calendar: "content.view", health: "settings.view" };
+// Hiding "Forms & leads" for a user also hides the screens built from the same requests.
+const isHidden = (key: SectionKey, hidden: string[]) => hidden.includes(key) || ((key === "pipeline" || key === "contacts" || key === "reports") && hidden.includes("leads"));
 
 const workflowSteps = [
   { status: "draft", get label() { return tr("مسودة"); }, get hint() { return tr("التحرير متاح"); } },
@@ -84,6 +100,11 @@ const sectionDescriptions: Record<SectionKey, string> = {
   publishing: "تابع دورة المراجعة والنشر والمواعيد والإصدارات السابقة.",
   activity: "راجع سجل الإجراءات والتعديلات التي تمت على الموقع.",
   security: "فعّل التحقق بخطوتين لحماية حسابك.",
+  pipeline: "تابع كل طلب من أول تواصل حتى التحويل.",
+  contacts: "ملف لكل عميل يجمع طلباته ووسائل التواصل معه.",
+  reports: "حلّل الطلبات حسب الفترة والسوق والخدمة والمصدر.",
+  calendar: "خطّط للنشر وتابع المجدول والمنشور.",
+  health: "تأكد أن الموقع وخدمة البيانات وبيانات التواصل سليمة.",
 };
 
 export default function AdminDashboard({ userName, permissions, initialLocale = "ar" }: { userName: string; permissions: string[]; initialLocale?: AdminLocale }) {
@@ -135,8 +156,8 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
 
   const filteredNavigation = useMemo(
     () => navigation.filter((item) => {
-      const requiredPermission = item.key === "overview" || item.key === "security" ? null : item.key === "leads" ? "leads.view" : item.key === "media" ? "media.view" : item.key === "users" ? "users.view" : item.key === "seo" ? "seo.view" : item.key === "appearance" ? "settings.view" : item.key === "markets" ? "settings.view" : item.key === "activity" ? "activity.view" : ["services", "industries", "projects", "news"].includes(item.key) ? "content.view" : "pages.view";
-      return (!requiredPermission || permissions.includes(requiredPermission)) && !hiddenSections.includes(item.key) && t.nav[item.key].toLowerCase().includes(search.trim().toLowerCase());
+      const requiredPermission = SECTION_PERMISSION[item.key] ?? (item.key === "overview" || item.key === "security" ? null : item.key === "leads" ? "leads.view" : item.key === "media" ? "media.view" : item.key === "users" ? "users.view" : item.key === "seo" ? "seo.view" : item.key === "appearance" ? "settings.view" : item.key === "markets" ? "settings.view" : item.key === "activity" ? "activity.view" : ["services", "industries", "projects", "news"].includes(item.key) ? "content.view" : "pages.view");
+      return (!requiredPermission || permissions.includes(requiredPermission)) && !isHidden(item.key, hiddenSections) && t.nav[item.key].toLowerCase().includes(search.trim().toLowerCase());
     }),
     [search, permissions, locale, hiddenSections]
   );
@@ -258,8 +279,8 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
 
   function selectSection(key: SectionKey) {
     if (key !== "appearance" && window.location.hash === "#appearance") { try { window.history.replaceState(null, "", window.location.pathname); } catch {} }
-    const requiredPermission = key === "overview" || key === "security" ? null : key === "leads" ? "leads.view" : key === "media" ? "media.view" : key === "users" ? "users.view" : key === "seo" ? "seo.view" : key === "appearance" ? "settings.view" : key === "markets" ? "settings.view" : key === "activity" ? "activity.view" : ["services", "industries", "projects", "news"].includes(key) ? "content.view" : "pages.view";
-    if ((requiredPermission && !permissions.includes(requiredPermission)) || hiddenSections.includes(key)) return;
+    const requiredPermission = SECTION_PERMISSION[key] ?? (key === "overview" || key === "security" ? null : key === "leads" ? "leads.view" : key === "media" ? "media.view" : key === "users" ? "users.view" : key === "seo" ? "seo.view" : key === "appearance" ? "settings.view" : key === "markets" ? "settings.view" : key === "activity" ? "activity.view" : ["services", "industries", "projects", "news"].includes(key) ? "content.view" : "pages.view");
+    if ((requiredPermission && !permissions.includes(requiredPermission)) || isHidden(key, hiddenSections)) return;
     setActive(key);
     setMenuOpen(false);
     setNotice("");
@@ -531,7 +552,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
                 <div className="side-card"><h3>{tr("سير العمل")}</h3>{workflowSteps.map((step, index) => <div className={`workflow-step ${pageStatus === step.status ? "current" : ""}`} key={step.status}><i>{index + 1}</i><span><strong>{step.label}</strong><small>{step.hint}</small></span>{pageStatus === step.status && <b>{tr("الحالة الحالية")}</b>}</div>)}</div></aside>
             </div>
             </PagesHub>
-          ) : active === "leads" ? <LeadsModule canManage={permissions.includes("leads.manage")} /> : active === "services" ? <ContentModule key="service" kind="service" label={activeLabel} permissions={permissions} /> : active === "industries" ? <ContentModule key="industry" kind="industry" label={activeLabel} permissions={permissions} /> : active === "projects" ? <ContentModule key="project" kind="project" label={activeLabel} permissions={permissions} /> : active === "news" ? <ContentModule key="article" kind="article" label={activeLabel} permissions={permissions} /> : active === "media" ? <MediaModule permissions={permissions} /> : active === "users" ? <UsersModule permissions={permissions} /> : active === "navigation" ? <NavigationModule permissions={permissions} /> : active === "seo" ? <RedirectsModule permissions={permissions} /> : active === "markets" ? <MarketSettingsModule permissions={permissions} /> : active === "activity" ? <ActivityModule /> : active === "security" ? <SecurityModule /> : active === "publishing" ? <PublishingModule permissions={permissions} /> : null}
+          ) : active === "leads" ? <LeadsModule canManage={permissions.includes("leads.manage")} /> : active === "pipeline" ? <PipelineModule canManage={permissions.includes("leads.manage")} /> : active === "contacts" ? <ContactsModule canManage={permissions.includes("leads.manage")} /> : active === "reports" ? <ReportsModule canManage={permissions.includes("leads.manage")} /> : active === "calendar" ? <CalendarModule onNavigate={(key) => selectSection(key as SectionKey)} /> : active === "health" ? <HealthModule onNavigate={(key) => selectSection(key as SectionKey)} /> : active === "services" ? <ContentModule key="service" kind="service" label={activeLabel} permissions={permissions} /> : active === "industries" ? <ContentModule key="industry" kind="industry" label={activeLabel} permissions={permissions} /> : active === "projects" ? <ContentModule key="project" kind="project" label={activeLabel} permissions={permissions} /> : active === "news" ? <ContentModule key="article" kind="article" label={activeLabel} permissions={permissions} /> : active === "media" ? <MediaModule permissions={permissions} /> : active === "users" ? <UsersModule permissions={permissions} /> : active === "navigation" ? <NavigationModule permissions={permissions} /> : active === "seo" ? <RedirectsModule permissions={permissions} /> : active === "markets" ? <MarketSettingsModule permissions={permissions} /> : active === "activity" ? <ActivityModule /> : active === "security" ? <SecurityModule /> : active === "publishing" ? <PublishingModule permissions={permissions} /> : null}
 
           {showPreview && <div className="preview-overlay" role="dialog" aria-modal="true" aria-label={tr("معاينة المحتوى")}><div className="preview-modal"><div className="preview-modal-head"><div><span className="step-tag">LIVE PREVIEW</span><h2>{tr("معاينة المحتوى")}</h2></div><button onClick={() => setShowPreview(false)} aria-label={tr("إغلاق المعاينة")}>×</button></div><div className="preview-switch"><button className={previewLocale === "ar" ? "selected" : ""} onClick={() => setPreviewLocale("ar")}>العربية</button><button className={previewLocale === "en" ? "selected" : ""} onClick={() => setPreviewLocale("en")}>English</button></div><div className="preview-page" dir={previewLocale === "ar" ? "rtl" : "ltr"}><div className="preview-brand">NDS<span>.</span></div><span className="preview-eyebrow">NDS TECHNOLOGY</span><h1>{previewLocale === "ar" ? arabicTitle : englishTitle}</h1><p>{previewLocale === "ar" ? arabicSummary : englishSummary}</p></div><p className="preview-disclaimer">{tr("معاينة محلية للمدخلات الحالية — لا تمثل صفحة منشورة.")}</p></div></div>}
           <footer className="admin-footer"><span>© 2026 NDS Technology. All rights reserved.</span><span>ADMIN WORKSPACE</span></footer>
