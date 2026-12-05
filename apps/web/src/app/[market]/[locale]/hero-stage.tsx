@@ -19,7 +19,8 @@ export default function HeroStage({ market, locale }: { market: MarketCode; loca
     if (window.matchMedia("(max-width: 900px)").matches) return;
 
     let width = 0, height = 0, frame = 0, visible = true;
-    const lite = window.innerWidth < 900 || (navigator.hardwareConcurrency || 8) <= 4;
+    const touchDevice = window.matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
+    const lite = touchDevice || window.innerWidth < 900 || (navigator.hardwareConcurrency || 8) <= 4;
     let last = 0;
     const mouse = { x: -999, y: -999 };
     let dots: Array<{ x: number; y: number; vx: number; vy: number }> = [];

@@ -76,8 +76,9 @@ export default function HeroGlobe({ locale, labels = true }: { locale: LocaleCod
     if (!canvas || !context) return;
 
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const light = window.innerWidth < 700 || (navigator.hardwareConcurrency || 8) <= 4;
-    const count = light ? 650 : 1300;
+    const touchDevice = window.matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
+    const light = touchDevice || window.innerWidth < 700 || (navigator.hardwareConcurrency || 8) <= 4;
+    const count = light ? 480 : 1300;
     const dots: Point[] = Array.from({ length: count }, (_, i) => {
       const y = 1 - (2 * (i + .5)) / count;
       const r = Math.sqrt(1 - y * y);
@@ -86,7 +87,7 @@ export default function HeroGlobe({ locale, labels = true }: { locale: LocaleCod
     });
 
     let size = 0;
-    let compact = false;
+    let compact = window.matchMedia("(max-width: 900px)").matches || touchDevice;
     let frame = 0;
     let visible = true;
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -129,8 +130,9 @@ export default function HeroGlobe({ locale, labels = true }: { locale: LocaleCod
 
       routes.forEach(([from, to, lift, bright], index) => {
         context.beginPath();
-        for (let step = 0; step <= 40; step++) {
-          const p = project(along(from, to, lift, step / 40), yaw);
+        const routeSteps = compact ? 24 : 40;
+        for (let step = 0; step <= routeSteps; step++) {
+          const p = project(along(from, to, lift, step / routeSteps), yaw);
           if (step) context.lineTo(p.x, p.y); else context.moveTo(p.x, p.y);
         }
         context.strokeStyle = bright ? "rgba(212,175,55,.8)" : "rgba(212,175,55,.3)";
@@ -232,9 +234,8 @@ export default function HeroGlobe({ locale, labels = true }: { locale: LocaleCod
     }
 
     function resize() {
-      const ratio = Math.min(window.devicePixelRatio || 1, window.matchMedia("(max-width: 900px)").matches ? 1.5 : 2);
+      const ratio = Math.min(window.devicePixelRatio || 1, compact ? 1.25 : 2);
       size = canvas!.clientWidth;
-      compact = window.matchMedia("(max-width: 900px)").matches;
       canvas!.width = size * ratio;
       canvas!.height = size * ratio;
       context!.setTransform(ratio, 0, 0, ratio, 0, 0);

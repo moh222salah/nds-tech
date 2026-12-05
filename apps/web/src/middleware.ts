@@ -52,10 +52,11 @@ async function cachedRedirectLookup(url: URL): Promise<Response> {
 }
 
 export async function middleware(request: NextRequest) {
-  const legacy = request.nextUrl.pathname.match(/^\/(?:sa|eg)(?:\/(ar|en)(?=\/|$))?(\/.*)?$/);
-  if (legacy) {
+  const legacy = request.nextUrl.pathname.match(/^\/(?:sa|eg)(\/.*)?$/);
+  const hasCanonicalMarketLocale = /^\/(?:sa|eg)\/(?:ar|en)(?:\/|$)/.test(request.nextUrl.pathname);
+  if (legacy && !hasCanonicalMarketLocale) {
     const target = request.nextUrl.clone();
-    target.pathname = (legacy[1] === "en" ? "/en" : "") + (legacy[2] ?? "") || "/";
+    target.pathname = legacy[1] ?? "/";
     return NextResponse.redirect(target, 307);
   }
 
@@ -87,7 +88,8 @@ export async function middleware(request: NextRequest) {
   }
 
   const path = request.nextUrl.pathname;
-  if (!/^\/(?:admin|api|_next)(?:\/|$)/.test(path) && !/\.[a-z0-9]+$/i.test(path)) {
+  const isLocalizedMarketPath = /^\/(?:sa|eg)\/(?:ar|en)(?:\/|$)/.test(path);
+  if (!isLocalizedMarketPath && !/^\/(?:admin|api|_next)(?:\/|$)/.test(path) && !/\.[a-z0-9]+$/i.test(path)) {
     const english = path === "/en" || path.startsWith("/en/");
     const rest = english ? path.slice(3) : path;
     const target = request.nextUrl.clone();
