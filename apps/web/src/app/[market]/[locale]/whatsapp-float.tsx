@@ -52,7 +52,10 @@ export default function WhatsAppFloat({ locale }: { locale: LocaleCode }) {
   return (
     <a ref={button} className={styles.float} href={`https://wa.me/${chatNumber}?text=${encodeURIComponent(greeting)}`} target="_blank" rel="noreferrer" aria-label={isArabic ? "تواصل معنا عبر واتساب" : "Chat with us on WhatsApp"}>
       <span className={styles.label} dir={isArabic ? "rtl" : "ltr"} aria-hidden="true">{isArabic ? "تواصل واتساب" : "WhatsApp us"}</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0-7.4 12.7L3.5 20.5l4.4-1.1A8.5 8.5 0 1 0 12 3.5zM8.2 12h.01M12 12h.01M15.8 12h.01" /></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path className={styles.bubble} d="M20.2 11.6a8.2 8.2 0 0 1-12.1 7.2L4 20l1.2-4a8.2 8.2 0 1 1 15-4.4Z" />
+        <path className={styles.handset} d="M8.1 7.2c-.2-.4-.4-.5-.7-.5h-.7c-.3 0-.7.1-1 .5-.4.4-1.2 1.3-1.2 3s1.2 3.5 1.4 3.8c.2.3 2.5 4 6.1 5.4 3 .1 3.6.9 4.2.8.7-.1 2.1-.9 2.4-1.7.3-.8.3-1.6.2-1.8-.1-.2-.4-.3-.8-.5l-2.4-1.1c-.3-.1-.6-.2-.8.2-.2.4-.8 1.2-1 1.4-.2.3-.4.3-.8.1-.4-.2-1.5-.6-2.9-1.8-1.1-1-1.8-2.1-2-2.5-.2-.4 0-.6.2-.8.2-.2.4-.5.6-.7.2-.2.3-.4.4-.7.1-.3 0-.5-.1-.7z" />
+      </svg>
     </a>
   );
 }

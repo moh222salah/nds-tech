@@ -44,3 +44,84 @@
   .bar, .tab, .tab::before, .tab svg, .action { transition: none; }
   .sheet[open] { animation: none; }
 }
+
+
+/* ===== theme-aware glass navigation ===== */
+:global(html[data-theme="dark"]) .bar {
+  border-top-color: #ffffff26;
+  background: linear-gradient(180deg, rgba(15, 43, 82, .84), rgba(7, 22, 45, .94));
+  -webkit-backdrop-filter: blur(22px) saturate(1.45);
+  backdrop-filter: blur(22px) saturate(1.45);
+  box-shadow: 0 -12px 34px -18px #000b, inset 0 1px #ffffff20;
+}
+:global(html[data-theme="light"]) .bar {
+  border-top-color: #ffffffdc;
+  background: linear-gradient(180deg, rgba(250, 252, 255, .91), rgba(237, 244, 252, .94));
+  -webkit-backdrop-filter: blur(22px) saturate(1.55);
+  backdrop-filter: blur(22px) saturate(1.55);
+  box-shadow: 0 -12px 34px -18px #0a234233, inset 0 1px #ffffff;
+}
+:global(html[data-theme="light"]) .tab,
+:global(html[data-theme="light"]) .action { color: #536985; }
+:global(html[data-theme="light"]) .tab[aria-current],
+:global(html[data-theme="light"]) .tab[aria-expanded="true"] { color: #164e8f; }
+:global(html[data-theme="light"]) .tab::before {
+  background: linear-gradient(90deg, #164e8f, #40a8b2);
+  box-shadow: 0 0 12px #164e8f44;
+}
+:global(html[data-theme="light"]) .action { color: #164e8f; }
+:global(html[data-theme="light"]) .action i {
+  background: linear-gradient(145deg, #e5edf7, #c9d9ec);
+  color: #164e8f;
+  box-shadow: 0 5px 14px -8px #164e8f88, inset 0 1px #fff;
+}
+:global(html[data-theme="dark"]) .sheet {
+  border-color: #ffffff30;
+  background: linear-gradient(180deg, rgba(18, 53, 95, .94), rgba(7, 23, 47, .97));
+  -webkit-backdrop-filter: blur(24px) saturate(1.45);
+  backdrop-filter: blur(24px) saturate(1.45);
+}
+:global(html[data-theme="light"]) .sheet {
+  border: 1px solid #ffffff;
+  background: linear-gradient(180deg, rgba(250, 252, 255, .97), rgba(235, 243, 252, .98));
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  backdrop-filter: blur(24px) saturate(1.5);
+  box-shadow: 0 -24px 60px -30px #0a234255, inset 0 1px #fff;
+  color: #0a2342;
+}
+:global(html[data-theme="light"]) .sheetBody::before { background: #164e8f35; }
+:global(html[data-theme="light"]) .sheetHead button {
+  background: #164e8f0d;
+  color: #164e8f;
+}
+:global(html[data-theme="light"]) .tiles,
+:global(html[data-theme="light"]) .links {
+  border-color: #0a23421a;
+  background: #ffffffa8;
+}
+:global(html[data-theme="light"]) .tiles a + a,
+:global(html[data-theme="light"]) .links a + a { border-top-color: #0a234214; }
+:global(html[data-theme="light"]) .tiles a::after,
+:global(html[data-theme="light"]) .links a::after {
+  border-color: #164e8f88;
+}
+:global(html[data-theme="light"]) .tiles svg {
+  background: #164e8f10;
+  color: #164e8f;
+}
+:global(html[data-theme="light"]) .switches a {
+  border-color: #164e8f30;
+  background: #ffffffa8;
+  color: #164e8f;
+}
+:global(html[data-theme="light"]) .whatsapp {
+  background: #e4eee8;
+  color: #416d58;
+  border: 1px solid #9bb9a7;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :global(html[data-theme="light"]) .bar { background: #f5f8fcf7; }
+  :global(html[data-theme="dark"]) .bar { background: #0b2040f7; }
+  :global(html[data-theme="light"]) .sheet { background: #f5f8fc; }
+  :global(html[data-theme="dark"]) .sheet { background: #0b2040; }
+}
