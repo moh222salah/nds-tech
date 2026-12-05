@@ -139,7 +139,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
   // Highlights the last words of the headline; the text itself stays the CMS title.
   const look = await getHeroAppearance(market);
   const copyOver = look.texts[locale];
-  const heroTitle = isArabic ? "NDS تبني لك" : copyOver.title.trim() || hero.title;
+  const heroTitle = isArabic ? "حلول رقمية تصنع أثرًا" : copyOver.title.trim() || hero.title;
   const heroSummary = isArabic ? "أنظمة ERP متكاملة، فوترة إلكترونية متوافقة مع ZATCA، تطبيقات جوال ومنصات رقمية، أتمتة العمليات وربط الأنظمة." : copyOver.summary.trim() || hero.summary;
   const heroEyebrow = copyOver.eyebrow.trim() || hero.eyebrow;
   const words = heroTitle.split(" ");
@@ -168,7 +168,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
               {words.map((word, index) => (
                 <Fragment key={index}>
                   <span className={index >= Math.ceil(words.length / 2) ? home.accentWord : home.word} data-accent={index >= Math.ceil(words.length / 2) ? "" : undefined} style={{ animationDelay: `${index * 70}ms` }}>{word}</span>
-                  {index < words.length - 1 ? " " : ""}
+                  {index < words.length - 1 ? (isArabic && index === 1 ? <br /> : " ") : ""}
                 </Fragment>
               ))}
             </h1>
@@ -177,15 +177,15 @@ export default async function LocalizedHomePage({ params }: PageProps) {
                 {mvWords.map((word, index) => (
                   <Fragment key={index}>
                     <span className={index >= Math.ceil(mvWords.length / 2) ? home.accentWord : home.word} data-accent={index >= Math.ceil(mvWords.length / 2) ? "" : undefined} style={{ animationDelay: `${index * 70}ms` }}>{word}</span>
-                    {index < mvWords.length - 1 ? " " : ""}
+                    {index < mvWords.length - 1 ? (isArabic && index === 1 ? <br /> : " ") : ""}
                   </Fragment>
                 ))}
               </h1>
             )}
-            {!isArabic && <HeroRotator market={market} locale={locale} /> }
-            <p className={home.lead} data-hx="lead" data-vp={mvSummary ? "d" : undefined}>{heroSummary}</p>
-            {mvSummary && <p className={home.lead} data-hx="lead" data-vp="m">{mvSummary}</p>}
-            {site.tagline && <p className={home.tagline} data-hx="tagline">{site.tagline}</p>}
+            <HeroRotator market={market} locale={locale} />
+            {!isArabic && <p className={home.lead} data-hx="lead" data-vp={mvSummary ? "d" : undefined}>{heroSummary}</p>}
+            {!isArabic && mvSummary && <p className={home.lead} data-hx="lead" data-vp="m">{mvSummary}</p>}
+            {site.tagline && !(isArabic && site.tagline.trim() === "حلول رقمية تصنع أثرًا") && <p className={home.tagline} data-hx="tagline">{site.tagline}</p>}
             <ul className={home.trust}>
               {ticker[market].slice(0, 4).map((item) => <li key={item}>{item}</li>)}
             </ul>
