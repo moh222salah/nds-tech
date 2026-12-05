@@ -3,7 +3,8 @@
 .float:focus-visible { outline: 3px solid #128c4a; outline-offset: 4px; }
 .float svg { display: block; width: 34px; height: 34px; fill: currentColor; }
 @media (max-width: 900px) {
-  .float { right: 14px; bottom: calc(56px + 42px + 14px + env(safe-area-inset-bottom)); width: 52px; height: 52px; }
-  .float svg { width: 31px; height: 31px; }
+  /* Compact WhatsApp action sits just above the fixed mobile navigation. */
+  .float { right: 12px; bottom: calc(56px + env(safe-area-inset-bottom) + 6px); width: 42px; height: 42px; box-shadow: 0 5px 16px #075e3b55, 0 2px 6px #0002; }
+  .float svg { width: 24px; height: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .float { transition: none; } }
