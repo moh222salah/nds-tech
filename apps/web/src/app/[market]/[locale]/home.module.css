@@ -635,12 +635,12 @@
 @media (max-width: 900px) {
   .headerRow { min-height: 52px; padding-block: 6px; }
   .brand img { height: 32px; }
-  main[data-home][dir="rtl"] [data-hero] h1[data-hx="title"] {
+  .page[dir="rtl"] .hero h1[data-hx="title"] {
     white-space: nowrap;
     font-size: clamp(26px, 7.4vw, 34px);
     line-height: 1.3;
   }
-  main[data-home][dir="rtl"] [data-hero] p[data-hx="lead"] {
+  .page[dir="rtl"] .hero .lead[data-hx="lead"] {
     max-width: 620px;
     margin-inline: auto;
     text-align: center;
