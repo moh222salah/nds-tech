@@ -148,10 +148,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
   const mvEyebrow = mvText.eyebrow.trim();
   const mvTitle = mvText.title.trim();
   const mvSummary = mvText.summary.trim();
-  const mvPrimary = mvText.primaryCta.trim();
-  const mvSecondary = mvText.secondaryCta.trim();
   const mvWords = mvTitle.split(" ");
-  const mvPrimaryHref = hero.primary_cta_label && hero.primary_cta_url ? hero.primary_cta_url : proposal;
 
   return (
     <main className={`${styles.site} ${home.page}`} lang={locale} dir={direction} data-home>
@@ -189,14 +186,6 @@ export default async function LocalizedHomePage({ params }: PageProps) {
             <p className={home.lead} data-hx="lead" data-vp={mvSummary ? "d" : undefined}>{heroSummary}</p>
             {mvSummary && <p className={home.lead} data-hx="lead" data-vp="m">{mvSummary}</p>}
             {site.tagline && <p className={home.tagline} data-hx="tagline">{site.tagline}</p>}
-            <div className={home.actions}>
-              {hero.primary_cta_label && hero.primary_cta_url
-                ? <a className={home.primary} data-hx="primary" href={hero.primary_cta_url} data-vp={mvPrimary ? "d" : undefined} data-magnetic>{copyOver.primaryCta.trim() || hero.primary_cta_label}</a>
-                : <a className={home.primary} data-hx="primary" href={proposal} data-vp={mvPrimary ? "d" : undefined} data-magnetic>{copyOver.primaryCta.trim() || (isArabic ? "ناقش احتياجات شركتك" : "Discuss your needs")}</a>}
-              <a className={home.secondary} data-hx="secondary" href="#erp-demo" data-vp={mvSecondary ? "d" : undefined} data-magnetic>{copyOver.secondaryCta.trim() || (isArabic ? "استكشف حلول ERP" : "Explore ERP solutions")}</a>
-            {mvPrimary && <a className={home.primary} data-hx="primary" href={mvPrimaryHref} data-vp="m" data-magnetic>{mvPrimary}</a>}
-            {mvSecondary && <a className={home.secondary} data-hx="secondary" href="#erp-demo" data-vp="m" data-magnetic>{mvSecondary}</a>}
-            </div>
             <ul className={home.trust}>
               {ticker[market].slice(0, 4).map((item) => <li key={item}>{item}</li>)}
             </ul>
