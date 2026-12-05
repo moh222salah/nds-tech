@@ -575,3 +575,22 @@
   :global(html[data-theme="light"]) .header .menuInner { border-color: #0a23421f; background: #fffffff2; box-shadow: 0 28px 60px -24px #0a234259; }
 }
 :global(html[data-theme="light"]) .header.header.headerOpen { background: #fffffff0; }
+
+
+/* Mobile home ticker: keep the technology rail visible directly above the fixed app navigation. */
+@media (max-width: 900px) {
+  .ticker {
+    position: fixed;
+    z-index: 39;
+    inset-inline: 0;
+    bottom: calc(56px + env(safe-area-inset-bottom));
+    min-height: 42px;
+    border-top: 1px solid #ffffff24;
+    border-bottom: 1px solid #ffffff24;
+    background: rgba(7, 22, 45, .94);
+    -webkit-backdrop-filter: blur(16px) saturate(1.35);
+    backdrop-filter: blur(16px) saturate(1.35);
+    box-shadow: 0 -8px 24px -16px #000a;
+  }
+  .ticker li { min-width: 118px; padding-block: 10px; font-size: 11px; }
+}
