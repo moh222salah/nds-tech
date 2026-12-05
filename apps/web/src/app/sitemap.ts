@@ -4,12 +4,21 @@ import { publicPathOfRoute } from "@/lib/seo";
 // The site URL and published content are only known at runtime, not while the image is built.
 export const dynamic = "force-dynamic";
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
-  const apiBase = process.env.API_BASE_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL;
-  if (!base || !apiBase) return [];
+const coreRoutes = [
+  "/sa/ar", "/sa/en", "/eg/ar", "/eg/en",
+  "/sa/ar/request-proposal", "/sa/en/request-proposal",
+  "/eg/ar/request-proposal", "/eg/en/request-proposal"
+];
 
-  const normalized = apiBase.replace(/\/+$/, "");
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const base = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\\/+$/, "");
+  if (!base) return [];
+
+  const coreEntries = coreRoutes.map((path) => ({ url: base + path }));
+  const apiBase = process.env.API_BASE_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL;
+  if (!apiBase) return coreEntries;
+
+  const normalized = apiBase.replace(/\\/+$/, "");
   const endpoint = normalized.endsWith("/api/v1")
     ? normalized + "/public/sitemap"
     : normalized.endsWith("/api")
@@ -18,16 +27,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const response = await fetch(endpoint, { headers: { Accept: "application/json" }, cache: "no-store" });
-    if (!response.ok) return [];
+    if (!response.ok) return coreEntries;
     const payload = await response.json() as { data?: Array<{ path: string; last_modified?: string | null }> };
-    const coreRoutes = [
-      "/sa/ar", "/sa/en", "/eg/ar", "/eg/en",
-      "/sa/ar/request-proposal", "/sa/en/request-proposal",
-      "/eg/ar/request-proposal", "/eg/en/request-proposal"
-    ];
-    const seen = new Set<string>();
-    const published = coreRoutes.map((path) => ({ url: base + path }));
-    for (const path of coreRoutes) seen.add(path);
+    const seen = new Set(coreRoutes);
+    const published = [...coreEntries];
     published.push(...(payload.data ?? []).flatMap((item) => {
       const path = publicPathOfRoute(item.path);
       if (!path || seen.has(path)) return [];
@@ -36,6 +39,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
     return published;
   } catch {
-    return [];
+    return coreEntries;
   }
 }
