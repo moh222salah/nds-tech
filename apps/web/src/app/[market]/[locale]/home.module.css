@@ -538,9 +538,30 @@
   .brand img { height: 30px; }
 }
 
-/* ===== header glass follows the theme ===== */
-:global(html[data-theme="dark"]) .header.header { background: #071a33b8; backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5); box-shadow: 0 8px 30px #0004, inset 0 -1px #ffffff1a; }
-:global(html[data-theme="light"]) .header.header { background: #ffffffb8; backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); box-shadow: 0 8px 30px -12px #0a234240, inset 0 -1px #0a23421a; color: #0a2342; }
+/* ===== adaptive theme glass header ===== */
+:global(html[data-theme="dark"]) .header.header {
+  background: rgba(7, 26, 51, .84);
+  -webkit-backdrop-filter: blur(22px) saturate(1.45);
+  backdrop-filter: blur(22px) saturate(1.45);
+  box-shadow: 0 10px 34px -18px #000b, inset 0 -1px #ffffff20;
+}
+:global(html[data-theme="light"]) .header.header {
+  background: rgba(248, 251, 255, .88);
+  -webkit-backdrop-filter: blur(22px) saturate(1.55);
+  backdrop-filter: blur(22px) saturate(1.55);
+  box-shadow: 0 10px 34px -18px #0a234244, inset 0 -1px #ffffffd9, inset 0 -1px #0a234214;
+  color: #0a2342;
+}
+:global(html[data-theme="light"]) .header.header.headerOpen {
+  background: rgba(250, 252, 255, .96);
+}
+:global(html[data-theme="dark"]) .header.header.headerOpen {
+  background: rgba(7, 26, 51, .96);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :global(html[data-theme="light"]) .header.header { background: #f8fbfff7; }
+  :global(html[data-theme="dark"]) .header.header { background: #071a33f5; }
+}
 :global(html[data-theme="light"]) .header .nav a:not(.headerCta), :global(html[data-theme="light"]) .header .chevron, :global(html[data-theme="light"]) .header .mobileLanguage { color: #17345c; }
 :global(html[data-theme="light"]) .header .nav a:not(.headerCta):hover, :global(html[data-theme="light"]) .header .chevron:hover { color: #1257a6; }
 :global(html[data-theme="light"]) .header .mobileLanguage, :global(html[data-theme="light"]) .header .nav a.language, :global(html[data-theme="light"]) .header .nav a.loginIcon, :global(html[data-theme="light"]) .header .menuButton, :global(html[data-theme="light"]) .header button[aria-pressed] { border-color: #0a234233; }
