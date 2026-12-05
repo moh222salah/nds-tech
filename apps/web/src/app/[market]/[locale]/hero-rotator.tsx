@@ -19,9 +19,9 @@ export default function HeroRotator({ market, locale }: { market: MarketCode; lo
   }, []);
 
   return (
-    <p className="nds-rotator">
+    <p className="nds-rotator" dir={isArabic ? "rtl" : "ltr"} aria-live="polite">
       <span>{isArabic ? "NDS تبني لك" : "NDS builds"}</span>
-      <strong key={index} aria-hidden="true">{items[index % items.length]}</strong>
+      <strong key={index} aria-hidden="true">{items[index % items.length]}{isArabic ? "،" : ""}</strong>
       <span className="nds-sr">{items.join(isArabic ? "، " : ", ")}</span>
     </p>
   );
