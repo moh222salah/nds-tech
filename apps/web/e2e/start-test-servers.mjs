@@ -16,7 +16,8 @@ function json(response, status, payload) {
 
 const mockApi = createServer((request, response) => {
   const url = new URL(request.url ?? "/", "http://127.0.0.1:8999");
-  const token = (request.headers.authorization ?? "").replace(/^Bearer\\s+/i, "");
+  const token = (request.headers.authorization ?? "").replace(/^Bearer\s+/i, "");
+
 
   if (url.pathname === "/api/v1/public/site" && request.method === "GET") {
     const market = url.searchParams.get("market");
@@ -105,6 +106,7 @@ const mockApi = createServer((request, response) => {
     });
   }
 
+
   if (request.method === "GET" && url.pathname.startsWith("/api/v1/admin/")) {
     if (!token.startsWith("e2e-")) return json(response, 401, { message: "Unauthenticated." });
     const isSuperAdmin = token === "e2e-super-admin-token";
@@ -128,7 +130,7 @@ const mockApi = createServer((request, response) => {
     }
   }
 
-  const pageRestoreMatch = url.pathname.match(/^\/api\/v1\/admin\/pages\/(\\d+)\/revisions\/(\\d+)\/restore$/);
+  const pageRestoreMatch = url.pathname.match(/^\/api\/v1\/admin\/pages\/(\d+)\/revisions\/(\d+)\/restore$/);
   if (pageRestoreMatch && request.method === "POST") {
     if (!token.startsWith("e2e-")) return json(response, 401, { message: "Unauthenticated." });
     return json(response, 201, {
@@ -142,7 +144,7 @@ const mockApi = createServer((request, response) => {
     });
   }
 
-  const contentRestoreMatch = url.pathname.match(/^\/api\/v1\/admin\/content\/(\\d+)\/revisions\/(\\d+)\/restore$/);
+  const contentRestoreMatch = url.pathname.match(/^\/api\/v1\/admin\/content\/(\d+)\/revisions\/(\d+)\/restore$/);
   if (contentRestoreMatch && request.method === "POST") {
     if (!token.startsWith("e2e-")) return json(response, 401, { message: "Unauthenticated." });
     return json(response, 201, {
@@ -191,7 +193,7 @@ const mockApi = createServer((request, response) => {
     return json(response, 200, {
       data: {
         id: 2, slug: "e2e-factories", kind: "industry", featured: false, title: "E2E factories", summary: "Industry summary.",
-        body: { content: "Intro.", challenges: "Stock gaps\\n\\nLate reports", scenario: "Receive order\\nShip order", modules: "   " }
+        body: { content: "Intro.", challenges: "Stock gaps\n\nLate reports", scenario: "Receive order\nShip order", modules: "   " }
       }
     });
   }

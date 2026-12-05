@@ -11,14 +11,14 @@ const coreRoutes = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\\/+$/, "");
+  const base = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
   if (!base) return [];
 
   const coreEntries = coreRoutes.map((path) => ({ url: base + path }));
   const apiBase = process.env.API_BASE_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL;
   if (!apiBase) return coreEntries;
 
-  const normalized = apiBase.replace(/\\/+$/, "");
+  const normalized = apiBase.replace(/\/+$/, "");
   const endpoint = normalized.endsWith("/api/v1")
     ? normalized + "/public/sitemap"
     : normalized.endsWith("/api")
