@@ -27,10 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       seen.add(path);
       return [{ url: base + path, lastModified: item.last_modified ? new Date(item.last_modified) : undefined }];
     });
-    const fixed = ["/request-proposal", "/en/request-proposal"]
-      .filter((path) => !seen.has(path))
-      .map((path) => ({ url: base + path, lastModified: undefined }));
-    return [...published, ...fixed];
+    return published;
   } catch {
     return [];
   }
