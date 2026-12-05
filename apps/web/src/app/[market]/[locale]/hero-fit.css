@@ -4,9 +4,9 @@
   main[data-home] section[data-hero] [class*="heroInner"] { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 100svh; padding-top: 62px; padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
   /* the globe takes whatever height the card leaves */
   main[data-home] section[data-hero] canvas[role], main[data-home] section[data-hero] canvas[aria-hidden] { flex: 1 1 0; align-self: center; width: auto; height: 0; min-height: 104px; max-width: 100%; max-height: min(76vw, 320px); margin: 0; aspect-ratio: 1; contain: size; }
-  /* the text card: deep glass, a gold-to-teal edge and a light that runs along the top */
-  main[data-home] section[data-hero] [class*="heroText"] { position: relative; flex: none; padding: 14px 14px 12px; border: 1px solid transparent; border-radius: 26px; background: radial-gradient(120% 70% at 50% 0%, #1d68b84d, transparent 70%) padding-box, linear-gradient(170deg, #0e2c55d9, #061830f2) padding-box, linear-gradient(145deg, #d4af37cc, #ffffff24 32%, #ffffff14 66%, #40cfc9b3) border-box; box-shadow: 0 28px 54px -28px #000e, 0 0 44px -22px #2b8fd4aa, inset 0 1px #ffffff1f; }
-  main[data-home] section[data-hero] [class*="heroText"]::before { content: ""; position: absolute; top: -1px; inset-inline: 18%; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #d4af37, #fff1bd, #40cfc9, transparent) 0 0 / 200% 100%; animation: hfLine 5s linear infinite; }
+  /* the text card: a light glass that lets the picture through, with a light circling its edge */
+  main[data-home] section[data-hero] [class*="heroText"] { position: relative; flex: none; padding: 14px 14px 12px; border: 1px solid #ffffff2e; border-radius: 26px; background: radial-gradient(120% 70% at 50% 0%, #1d68b826, transparent 70%), linear-gradient(170deg, #0e2c5566, #06183099); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); box-shadow: 0 28px 54px -32px #000c, 0 0 44px -22px #2b8fd4aa, inset 0 1px #ffffff2e; text-shadow: 0 1px 10px #020b18b3; }
+  main[data-home] section[data-hero] [class*="heroText"]::before { content: ""; position: absolute; inset: -2px; z-index: 1; padding: 2px; border-radius: inherit; pointer-events: none; background: conic-gradient(from var(--hf-turn), transparent 0 12%, #d4af37 22%, #fff1bd 26%, #40cfc9 31%, transparent 40% 62%, #2b8fd4 72%, #bfe4ff 76%, #40cfc9 81%, transparent 90%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); filter: drop-shadow(0 0 6px #40cfc9aa); animation: hfTurn 5s linear infinite; }
   main[data-home] section[data-hero] [class*="badge"] { display: inline-flex; align-items: center; gap: 7px; padding: 4px 13px; font-size: 10.5px; }
   main[data-home] section[data-hero] [class*="badge"]::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: #40cfc9; box-shadow: 0 0 10px 2px #40cfc9aa; }
   main[data-home] section[data-hero] h1 { margin: 6px 0 4px; font-size: clamp(23px, min(8.4vw, 4.8svh), 40px); line-height: 1.34; }
@@ -22,7 +22,8 @@
 @media (max-width: 900px) and (orientation: portrait) and (max-height: 620px) {
   main[data-home] section[data-hero] [class*="trust"] { display: none; }
 }
-@keyframes hfLine { to { background-position: -200% 0; } }
+@property --hf-turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes hfTurn { to { --hf-turn: 360deg; } }
 @media (prefers-reduced-motion: reduce) {
   main[data-home] section[data-hero] [class*="heroText"]::before { animation: none; }
 }
