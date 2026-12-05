@@ -39,7 +39,7 @@ export default function MobileFx() {
     let parts: Particle[] = [];
 
     const resize = () => {
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.25);
       w = canvas.clientWidth;
       h = canvas.clientHeight;
       canvas.width = w * ratio;
@@ -132,7 +132,7 @@ export default function MobileFx() {
             }
             ctx.globalAlpha = front ? 1 : .45;
             ctx.shadowColor = `rgb(${o.col})`;
-            ctx.shadowBlur = 14;
+            ctx.shadowBlur = 0;
             ctx.fillStyle = "#fff1bd";
             ctx.beginPath();
             ctx.arc(Math.cos(a) * o.rx, Math.sin(a) * o.ry, front ? 3.2 : 2, 0, Math.PI * 2);
@@ -145,8 +145,14 @@ export default function MobileFx() {
       }
     };
 
+    let last = 0;
     const loop = (time: number) => {
-      draw(time);
+      // 30fps; the particle speeds are per frame, so each frame advances them twice.
+      if (time - last >= 32) {
+        last = time;
+        for (const p of parts) { p.x += p.vx; p.y += p.vy; }
+        draw(time);
+      }
       frame = visible ? requestAnimationFrame(loop) : 0;
     };
     const onMove = (event: PointerEvent) => {

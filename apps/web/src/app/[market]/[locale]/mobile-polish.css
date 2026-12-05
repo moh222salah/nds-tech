@@ -53,3 +53,30 @@
 @media (prefers-reduced-motion: reduce) {
   main[data-home] .nx-note { animation: none; }
 }
+/* ---------- phones: tighter rhythm, nothing covering anything ---------- */
+@media (max-width: 680px) {
+  main[data-home] .nx { padding-block: 44px; }
+  main[data-home] .nx-head { margin-bottom: 24px; }
+
+  /* point of sale features: compact two by two */
+  main[data-home] .nx-feat { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
+  main[data-home] .nx-feat li { padding: 12px; }
+  main[data-home] .nx-feat b { margin-bottom: 2px; }
+  main[data-home] .nx-feat h3 { margin: 0; font-size: 14px; line-height: 1.55; }
+  main[data-home] .nx-feat p { margin: 4px 0 0; font-size: 12px; line-height: 1.7; }
+
+  /* clients: the market network fits the screen, caption below it */
+  main[data-home] .nx-netcard { padding: 22px 12px 18px; }
+  main[data-home] .nx-net { min-height: 82px; }
+  main[data-home] .nx-mkt { flex: none; padding: 9px 14px; font-size: 14px; }
+  main[data-home] .nx-link { min-width: 12px; }
+  main[data-home] .nx-hub { flex: none; width: 64px; margin-inline: 0; box-shadow: 0 0 0 6px #d4af3712; }
+  main[data-home] .nx-netcap { margin: 14px 0 0; font-size: 13.5px; line-height: 1.7; }
+
+  main[data-home] .nx-orbit { --k: .6; margin-bottom: 16px; }
+  main[data-home] .nx-card { padding: 12px 14px; }
+
+  /* closing call and form */
+  main[data-home] #contact { padding-block: 36px 40px; }
+  main[data-home] :is(a, button, summary) { -webkit-tap-highlight-color: transparent; }
+}

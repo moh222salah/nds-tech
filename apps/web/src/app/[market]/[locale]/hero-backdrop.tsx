@@ -6,7 +6,7 @@ import type { HeroAppearance } from "@/lib/appearance-shared";
 
 /** Art direction: each device downloads only its own image. */
 function Art({ desktop, phone, style }: { desktop: string; phone: string; style: CSSProperties }) {
-  const base = { alt: "", fill: true, priority: true, sizes: "100vw", quality: 80, style } as const;
+  const base = { alt: "", fill: true, priority: true, fetchPriority: "high" as const, sizes: "100vw", quality: 80, style } as const;
   const wide = getImageProps({ ...base, src: desktop }).props;
   const narrow = getImageProps({ ...base, src: phone }).props;
   const { srcSet, ...rest } = wide;
@@ -53,7 +53,7 @@ export default function HeroBackdrop({ look }: { look: HeroAppearance }) {
       <div className="hx-media" ref={media} data-m-pos={mob.custom ? "" : undefined} style={{ filter: look.bg.blur ? `blur(${look.bg.blur}px)` : undefined, ...(mob.custom ? { "--hx-pos-m": `${mob.posX}% ${mob.posY}%` } : {}) } as CSSProperties}>
         {mobileSrc
           ? <Art desktop={look.bg.src} phone={mobileSrc} style={bgStyle} />
-          : <Image src={look.bg.src} alt="" fill priority sizes="100vw" quality={80} style={bgStyle} />}
+          : <Image src={look.bg.src} alt="" fill priority fetchPriority="high" sizes="100vw" quality={80} style={bgStyle} />}
       </div>
       <div className="hx-shade" />
     </div>

@@ -212,7 +212,7 @@ class AdminUserController extends Controller
     /** Dashboard sections the owner may show or hide (overview and account security always stay visible). */
     private function sectionKeys(): array
     {
-        return ['pages', 'navigation', 'services', 'industries', 'projects', 'news', 'media', 'leads', 'seo', 'markets', 'users', 'publishing', 'activity'];
+        return ['pages', 'navigation', 'services', 'industries', 'projects', 'news', 'media', 'leads', 'seo', 'markets', 'users', 'publishing', 'activity', 'pipeline', 'contacts', 'reports', 'calendar', 'health'];
     }
 
     private function accessPayload(User $user): array

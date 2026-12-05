@@ -57,6 +57,6 @@ export function Icon({ name, size = 18, className }: { name: string; size?: numb
 
 export const navIcon: Record<string, string> = {
   overview: "grid", pages: "file", navigation: "menu", services: "layers", industries: "building",
-  projects: "briefcase", news: "news", media: "image", leads: "inbox", seo: "link",
+  pipeline: "trend", contacts: "user", reports: "pulse", calendar: "calendar", health: "check", projects: "briefcase", news: "news", media: "image", leads: "inbox", seo: "link",
   markets: "globe", users: "users", publishing: "send", activity: "pulse", security: "shield", appearance: "palette"
 };

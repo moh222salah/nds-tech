@@ -1,5 +1,7 @@
 /* Hero look driven by the admin "Site appearance" section (CSS variables set on [data-hero]). */
 [data-hero]{position:relative;isolation:isolate}
+/* .hx-bg covers the whole hero, so the older CSS photo underneath would be downloaded and never seen. */
+[data-hero][data-hero]:has(> .hx-bg){background-image:none}
 [data-hero] .hx-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:#06162c}
 [data-hero] .hx-media{position:absolute;inset:-4% 0;will-change:transform}
 [data-hero] .hx-shade{position:absolute;inset:0;background:var(--hx-overlay)}

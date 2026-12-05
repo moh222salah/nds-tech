@@ -22,5 +22,10 @@ export const ADMIN_SCREEN_TITLES: Record<string, string> = {
   users: "Users & Roles",
   publishing: "Publishing",
   activity: "Activity Log",
-  security: "Security"
+  security: "Security",
+  pipeline: "Sales Pipeline",
+  contacts: "Contacts",
+  reports: "Reports",
+  calendar: "Content Calendar",
+  health: "Site Health"
 };

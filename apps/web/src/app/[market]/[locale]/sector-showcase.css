@@ -60,3 +60,15 @@
   .sx *, .sx *::before, .sx *::after { animation: none !important; }
   .sx-prog { display: none; }
 }
+@media (max-width: 680px) {
+  .sx-tabs { scroll-snap-type: x proximity; scrollbar-width: none; }
+  .sx-tabs::-webkit-scrollbar { display: none; }
+  .sx-tab { scroll-snap-align: start; padding: 12px 14px; }
+  .sx-panel { padding: 20px 14px; border-radius: 22px; }
+  .sx-name { margin-bottom: 14px; }
+  .sx-label { margin-top: 4px; }
+  .sx-list { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 18px; }
+  .sx-ch { padding: 10px 12px; font-size: 14px; }
+  .sx-chips { gap: 8px; margin-bottom: 18px; }
+  .sx-chips span { padding: 7px 12px; font-size: 12px; }
+}

@@ -12,7 +12,8 @@ const ar: Dict = {
     overview: "نظرة عامة", appearance: "مظهر الواجهة", pages: "الصفحات والمحتوى", navigation: "القوائم والتذييل", services: "الخدمات والحلول",
     industries: "القطاعات", projects: "المشروعات ودراسات الحالة", news: "الأخبار والمقالات", media: "مكتبة الوسائط",
     leads: "النماذج والعملاء المحتملون", seo: "تحسين الـ SEO والظهور الرقمي", markets: "الأسواق واللغات",
-    users: "المستخدمون والصلاحيات", publishing: "النشر والإصدارات", activity: "سجل النشاط", security: "أمان الحساب"
+    users: "المستخدمون والصلاحيات", publishing: "النشر والإصدارات", activity: "سجل النشاط", security: "أمان الحساب",
+    pipeline: "مسار المبيعات", contacts: "دليل العملاء", reports: "التقارير والتحليلات", calendar: "تقويم المحتوى", health: "حالة الموقع والتكاملات"
   },
   groups: {
     "مساحة العمل": "مساحة العمل", "إدارة المحتوى": "إدارة المحتوى",
@@ -34,7 +35,12 @@ const ar: Dict = {
     users: "أدر حسابات الفريق والأدوار ونطاقات الوصول.",
     publishing: "تابع دورة المراجعة والنشر والمواعيد والإصدارات السابقة.",
     activity: "راجع سجل الإجراءات والتعديلات التي تمت على الموقع.",
-    security: "فعّل التحقق بخطوتين لحماية حسابك."
+    security: "فعّل التحقق بخطوتين لحماية حسابك.",
+    pipeline: "تابع كل طلب من أول تواصل حتى التحويل.",
+    contacts: "ملف لكل عميل يجمع طلباته ووسائل التواصل معه.",
+    reports: "حلّل الطلبات حسب الفترة والسوق والخدمة والمصدر.",
+    calendar: "خطّط للنشر وتابع المجدول والمنشور.",
+    health: "تأكد أن الموقع وخدمة البيانات وبيانات التواصل سليمة."
   },
   ui: {
     closeMenu: "إغلاق القائمة", openMenu: "فتح القائمة", mainSite: "الموقع الرئيسي", marketsLine: "السعودية · مصر",
@@ -50,7 +56,8 @@ const en: Dict = {
     overview: "Overview", appearance: "Site appearance", pages: "Pages & content", navigation: "Menus & footer", services: "Services & solutions",
     industries: "Industries", projects: "Projects & case studies", news: "News & articles", media: "Media library",
     leads: "Forms & leads", seo: "SEO Optimization & Digital Visibility", markets: "Markets & languages",
-    users: "Users & permissions", publishing: "Publishing & versions", activity: "Activity log", security: "Account security"
+    users: "Users & permissions", publishing: "Publishing & versions", activity: "Activity log", security: "Account security",
+    pipeline: "Sales pipeline", contacts: "Contacts directory", reports: "Reports & analytics", calendar: "Content calendar", health: "Site health"
   },
   groups: {
     "مساحة العمل": "Workspace", "إدارة المحتوى": "Content management",
@@ -72,7 +79,12 @@ const en: Dict = {
     users: "Manage team accounts, roles and access scopes.",
     publishing: "Follow the review and publishing cycle, schedules and previous versions.",
     activity: "Review the actions and edits made on the site.",
-    security: "Turn on two-step verification to protect your account."
+    security: "Turn on two-step verification to protect your account.",
+    pipeline: "Follow every request from first contact to conversion.",
+    contacts: "A profile per contact with their requests and ways to reach them.",
+    reports: "Analyze requests by period, market, service and source.",
+    calendar: "Plan publishing and track what is scheduled and live.",
+    health: "Make sure the site, data service and contact details are in order."
   },
   ui: {
     closeMenu: "Close menu", openMenu: "Open menu", mainSite: "Main site", marketsLine: "Saudi Arabia · Egypt",

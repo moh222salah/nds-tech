@@ -20,6 +20,9 @@ const nextConfig: NextConfig = {
       source: "/images/:path*",
       headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }]
     }, {
+      source: "/videos/:path*",
+      headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }]
+    }, {
       source: "/fonts/:path*",
       headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=604800" }]
     }];

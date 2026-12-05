@@ -21,6 +21,7 @@ type Pair = [string, string];
 const SECTION_LABELS: Record<string, Pair> = {
   appearance: ["مظهر الواجهة", "Site appearance"], pages: ["الصفحات والمحتوى", "Pages & content"], navigation: ["القوائم والتذييل", "Menus & footer"], services: ["الخدمات والحلول", "Services & solutions"],
   industries: ["القطاعات", "Industries"], projects: ["المشروعات ودراسات الحالة", "Projects & case studies"], news: ["الأخبار والمقالات", "News & articles"],
+  pipeline: ["مسار المبيعات", "Sales pipeline"], contacts: ["دليل العملاء", "Contacts directory"], reports: ["التقارير والتحليلات", "Reports & analytics"], calendar: ["تقويم المحتوى", "Content calendar"], health: ["حالة الموقع والتكاملات", "Site health"],
   media: ["مكتبة الوسائط", "Media library"], leads: ["النماذج والعملاء المحتملون", "Forms & leads"], seo: ["تحسين الـ SEO والظهور الرقمي", "SEO Optimization & Digital Visibility"],
   markets: ["الأسواق واللغات", "Markets & languages"], users: ["المستخدمون والصلاحيات", "Users & permissions"], publishing: ["النشر والإصدارات", "Publishing & versions"],
   activity: ["سجل النشاط", "Activity log"]
