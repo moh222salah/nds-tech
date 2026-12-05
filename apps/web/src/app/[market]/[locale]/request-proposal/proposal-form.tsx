@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { FormEvent, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import type { LocaleCode, MarketCode } from "@/lib/content-api";
 import styles from "../page.module.css";
 import p from "./proposal.module.css";
@@ -119,7 +119,7 @@ function tiltOut(event: ReactPointerEvent<HTMLFormElement>) {
   element.style.removeProperty("--my");
 }
 
-export default function ProposalForm({ market, locale }: { market: MarketCode; locale: LocaleCode }) {
+export default function ProposalForm({ market, locale, onSent }: { market: MarketCode; locale: LocaleCode; onSent?: () => void }) {
   const isArabic = locale === "ar";
   const t = text[locale];
   const [step, setStep] = useState(1);
@@ -133,6 +133,9 @@ export default function ProposalForm({ market, locale }: { market: MarketCode; l
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
+  const scroller = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { scroller.current?.scrollTo({ top: 0 }); }, [step]);
 
   function updateField(field: keyof typeof empty, value: string) {
     setFields((current) => ({ ...current, [field]: value }));
@@ -174,6 +177,7 @@ export default function ProposalForm({ market, locale }: { market: MarketCode; l
         return;
       }
       setSent(true);
+      onSent?.();
     } catch {
       setError(unreachable);
     } finally {
@@ -187,19 +191,23 @@ export default function ProposalForm({ market, locale }: { market: MarketCode; l
         <svg className={p.check} viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="25" /><path d="M14 27l8 8 16-17" /></svg>
         <h2>{t.thanks}</h2>
         <p>{t.success}</p>
+        <i className={p.countdown} aria-hidden="true" />
       </div>
     );
   }
 
   return (
     <form className={p.form} onSubmit={submit} onPointerMove={tiltMove} onPointerOut={tiltOut}>
+      <div className={p.scroll} ref={scroller}>
       <div className={p.head}>
         <p className={p.stepOf}>{t.stepOf(step)}</p>
         <ol className={p.stepper}>
           {t.steps.map((label, index) => (
             <li key={label} className={`${p.stepItem} ${step === index + 1 ? p.current : ""} ${step > index + 1 ? p.done : ""}`} aria-current={step === index + 1 ? "step" : undefined}>
-              <span className={p.dot}>{step > index + 1 ? "✓" : index + 1}</span>
-              <span className={p.stepLabel}>{label}</span>
+              <button type="button" disabled={step <= index + 1 || busy} onClick={() => { setError(""); setStep(index + 1); }}>
+                <span className={p.dot}>{step > index + 1 ? "✓" : index + 1}</span>
+                <span className={p.stepLabel}>{label}</span>
+              </button>
             </li>
           ))}
         </ol>
@@ -238,7 +246,7 @@ export default function ProposalForm({ market, locale }: { market: MarketCode; l
               <div className={p.chips} role="radiogroup" aria-label={t.size}>
                 {sizes.map((item) => (
                   <Choice key={item} name="size" value={item} checked={sizesPicked.includes(item)} onPick={(value) => toggle(setSizesPicked, value)} className={p.chip}>
-                    <span>{item}</span>
+                    <span dir="ltr">{item}</span>
                   </Choice>
                 ))}
               </div>
@@ -249,7 +257,8 @@ export default function ProposalForm({ market, locale }: { market: MarketCode; l
         {step === 3 && (
           <>
             <div className={p.recap}>
-              {[...services, ...sectorsPicked, ...sizesPicked].map((item) => <span key={item}>{item}</span>)}
+              {[...services, ...sectorsPicked].map((item) => <span key={item}>{item}</span>)}
+              {sizesPicked.map((item) => <span key={item} dir="ltr">{item}</span>)}
             </div>
             <div className={p.fields}>
               <label className={p.field}>{t.name}<input value={fields.name} onChange={(event) => updateField("name", event.target.value)} required maxLength={120} /></label>
@@ -263,7 +272,9 @@ export default function ProposalForm({ market, locale }: { market: MarketCode; l
           </>
         )}
       </div>
+      </div>
 
+      <div className={p.foot}>
       {error && <p className={p.error} role="alert">{error}</p>}
 
       <div className={p.actions}>
@@ -272,6 +283,7 @@ export default function ProposalForm({ market, locale }: { market: MarketCode; l
           <span aria-hidden="true">{t.arrow}</span>
         </button>
         {step > 1 && <button type="button" className={p.back} onClick={() => setStep(step - 1)} disabled={busy}>{t.back}</button>}
+      </div>
       </div>
     </form>
   );

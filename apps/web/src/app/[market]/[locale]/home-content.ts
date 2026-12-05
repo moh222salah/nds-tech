@@ -12,8 +12,8 @@ export const homeNav: Array<{ href: string; label: Text }> = [
 
 /** Technologies and compliance topics named in the project brief, per market. */
 export const ticker: Record<MarketCode, string[]> = {
-  sa: ["ERPNext", "ERP Circle", "ZATCA", "VAT", "CRM", "iOS", "Android", "Cloud", "Automation", "Data"],
-  eg: ["ERPNext", "ERP Circle", "ETA", "VAT", "CRM", "iOS", "Android", "Cloud", "Automation", "Data"]
+  sa: ["ERPNext", "ZATCA", "VAT", "CRM", "iOS", "Android", "Cloud", "Automation", "Data"],
+  eg: ["ERPNext", "ETA", "VAT", "CRM", "iOS", "Android", "Cloud", "Automation", "Data"]
 };
 
 export const solutions: Array<{ id: string; title: Text; tags: string; body: Text; points: Record<LocaleCode, string[]> }> = [

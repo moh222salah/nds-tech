@@ -522,13 +522,11 @@
   .solutions::before, .solutions::after, .why::after, .sectorPanel::before, .solution svg, .timeline li span::after, .footer::before { animation: none; }
 }
 
-/* Header v2: compact logo; header scrolls away on phones */
+/* Header v2: compact logo; the header stays in place on phones too */
 .headerRow { min-height: 66px; padding-block: 10px; }
 .brand img { height: 44px; }
 
 @media (max-width: 900px) {
-  .header { position: absolute; }
-  .headerSolid { position: relative; }
   .headerRow { min-height: 56px; padding: 8px 14px; gap: 10px; flex-wrap: nowrap; }
   .brand img { height: 34px; }
   .headerTools { gap: 8px; }
