@@ -8,7 +8,7 @@ export default function HeroRotator({ market, locale }: { market: MarketCode; lo
   const isArabic = locale === "ar";
   const tax = market === "sa" ? "ZATCA" : "ETA";
   const items = isArabic
-    ? ["أنظمة ERP متكاملة", `فوترة إلكترونية متوافقة مع ${tax}`, "تطبيقات جوال ومنصات رقمية", "أتمتة العمليات وربط الأنظمة"]
+    ? ["أنظمة ERP متكاملة،", `فوترة إلكترونية متوافقة مع ${tax}،`, "تطبيقات جوال ومنصات رقمية،", "أتمتة العمليات وربط الأنظمة"]
     : ["integrated ERP systems", `${tax}-ready e-invoicing`, "mobile apps and platforms", "automation and integrations"];
   const [index, setIndex] = useState(0);
 
@@ -21,7 +21,7 @@ export default function HeroRotator({ market, locale }: { market: MarketCode; lo
   return (
     <p className="nds-rotator" dir={isArabic ? "rtl" : "ltr"} aria-live="polite">
       <span>{isArabic ? "NDS تبني لك" : "NDS builds"}</span>
-      <strong key={index} aria-hidden="true">{items[index % items.length]}{isArabic ? "،" : ""}</strong>
+      <strong key={index} aria-hidden="true">{items[index % items.length]}</strong>
       <span className="nds-sr">{items.join(isArabic ? "، " : ", ")}</span>
     </p>
   );
