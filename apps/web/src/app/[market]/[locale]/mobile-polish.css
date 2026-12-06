@@ -80,3 +80,8 @@
   main[data-home] #contact { padding-block: 36px 40px; }
   main[data-home] :is(a, button, summary) { -webkit-tap-highlight-color: transparent; }
 }
+
+/* The e-mail address in the closing card stays on one line on narrow phones. */
+@media (max-width: 420px) {
+  main[data-home] [class*="home_finale"] a[href^="mailto:"] { white-space: nowrap; font-size: clamp(11px, 3.6vw, 14px); }
+}
