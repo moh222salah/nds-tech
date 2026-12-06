@@ -75,3 +75,8 @@ main[data-home] section[data-hero] .nds-rotator > strong {
 @media (prefers-reduced-motion: reduce) {
   main[data-home] section[data-hero] .nds-rotator > strong { animation: none; }
 }
+
+/* Phones held upright: the moving ticker sits inside the first screen, right above the bottom bar. */
+@media (max-width: 900px) and (orientation: portrait) {
+  main[data-home] section[data-hero] [class*="heroInner"] { min-height: calc(100svh - 112px - env(safe-area-inset-bottom)); padding-bottom: 10px; }
+}
