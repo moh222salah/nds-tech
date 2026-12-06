@@ -6,7 +6,6 @@ html[data-theme="light"] [data-hero] .hx-bg{background:#e6f0fb}
 html[data-theme="light"] [data-hero] .hx-media{opacity:.55;filter:brightness(1.15) saturate(.85)}
 html[data-theme="light"] [data-hero] .hx-shade{background:radial-gradient(70% 45% at 50% 22%,#cfe6fbcc,transparent 70%),linear-gradient(180deg,#f4f9ffd9 0%,#e8f2fd8c 40%,#f5f9ffe6 100%)}
 html[data-theme="light"] main[data-home] section[data-hero]::before{background-image:linear-gradient(#0a23420a 1px,transparent 1px),linear-gradient(90deg,#0a23420a 1px,transparent 1px)}
-html[data-theme="light"] main[data-home] section[data-hero] canvas{filter:invert(1) hue-rotate(180deg) saturate(1.5) contrast(1.1)}
 html[data-theme="light"] main[data-home] section[data-hero] [data-hx="title"]{color:#0a2342;text-shadow:none}
 html[data-theme="light"] main[data-home] section[data-hero] [data-hx="title"] > span[data-accent]{background:linear-gradient(100deg,#164e8f,#14907f 50%,#164e8f);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 html[data-theme="light"] main[data-home] section[data-hero] .nds-rotator > span:first-child{color:#0a2342;text-shadow:none}

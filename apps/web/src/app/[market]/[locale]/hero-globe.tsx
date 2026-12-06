@@ -112,9 +112,11 @@ export default function HeroGlobe({ locale, labels = true }: { locale: LocaleCod
         return { x: size / 2 + x1 * radius * scale, y: size / 2 - y2 * radius * scale, z: z2 };
       };
 
+      // Day mode: deep blue dots, darker gold routes and navy city names on a soft white halo.
+      const day = document.documentElement.dataset.theme === "light";
       context.clearRect(0, 0, size, size);
       const glow = context.createRadialGradient(size / 2, size / 2, radius * .6, size / 2, size / 2, radius * 1.3);
-      glow.addColorStop(0, "rgba(40,120,210,.28)");
+      glow.addColorStop(0, day ? "rgba(70,150,235,.22)" : "rgba(40,120,210,.28)");
       glow.addColorStop(1, "rgba(40,120,210,0)");
       context.fillStyle = glow;
       context.fillRect(0, 0, size, size);
@@ -122,7 +124,7 @@ export default function HeroGlobe({ locale, labels = true }: { locale: LocaleCod
       for (const dot of dots) {
         const p = project(dot, yaw + spin);
         const alpha = p.z > 0 ? .25 + p.z * .65 : .08;
-        context.fillStyle = `rgba(150,195,245,${alpha})`;
+        context.fillStyle = day ? `rgba(22,78,143,${alpha * .85})` : `rgba(150,195,245,${alpha})`;
         context.beginPath();
         context.arc(p.x, p.y, p.z > 0 ? 1 + p.z * .8 : .7, 0, Math.PI * 2);
         context.fill();
@@ -135,11 +137,11 @@ export default function HeroGlobe({ locale, labels = true }: { locale: LocaleCod
           const p = project(along(from, to, lift, step / routeSteps), yaw);
           if (step) context.lineTo(p.x, p.y); else context.moveTo(p.x, p.y);
         }
-        context.strokeStyle = bright ? "rgba(212,175,55,.8)" : "rgba(212,175,55,.3)";
+        context.strokeStyle = day ? (bright ? "rgba(168,126,16,.85)" : "rgba(168,126,16,.35)") : bright ? "rgba(212,175,55,.8)" : "rgba(212,175,55,.3)";
         context.lineWidth = bright ? 1.6 : 1;
         context.stroke();
         const head = project(along(from, to, lift, still ? .5 : (seconds * .22 + index * .17) % 1), yaw);
-        context.fillStyle = "#ffe8a3";
+        context.fillStyle = day ? "#d4a017" : "#ffe8a3";
         context.shadowColor = "#d4af37";
         context.shadowBlur = compact ? 0 : 14;
         context.beginPath();
@@ -158,7 +160,7 @@ export default function HeroGlobe({ locale, labels = true }: { locale: LocaleCod
         const p = project(cityPoints[i], yaw);
         if (p.z < .08) return;
         const fade = clamp(p.z * 4);
-        const accent = city.hub ? "212,175,55" : "110,230,212";
+        const accent = day ? (city.hub ? "184,134,11" : "15,140,125") : city.hub ? "212,175,55" : "110,230,212";
 
         // Pulse ring + marker
         const pulse = still ? .4 : (seconds * .6 + i * .2) % 1;
@@ -204,18 +206,19 @@ export default function HeroGlobe({ locale, labels = true }: { locale: LocaleCod
         const m = still ? .5 : ((seconds * .35 + i * .27) % 1.6) - .3;
         const mid = clamp(m);
         const shine = context.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0);
-        shine.addColorStop(0, "#ffffff");
-        shine.addColorStop(clamp(mid - .18), "#ffffff");
-        shine.addColorStop(mid, city.hub ? "#ffd86b" : "#8ff3e2");
-        shine.addColorStop(clamp(mid + .18), "#ffffff");
-        shine.addColorStop(1, "#ffffff");
+        const base = day ? "#0a2342" : "#ffffff";
+        shine.addColorStop(0, base);
+        shine.addColorStop(clamp(mid - .18), base);
+        shine.addColorStop(mid, day ? (city.hub ? "#b8860b" : "#0f8c7d") : city.hub ? "#ffd86b" : "#8ff3e2");
+        shine.addColorStop(clamp(mid + .18), base);
+        shine.addColorStop(1, base);
         context.save();
         context.lineJoin = "round";
         context.lineWidth = compact ? 3 : 3.5;
-        context.strokeStyle = "rgba(4,16,38,.55)";
+        context.strokeStyle = day ? "rgba(255,255,255,.92)" : "rgba(4,16,38,.55)";
         context.strokeText(name, cx, cy);
-        context.shadowColor = `rgba(${accent},.9)`;
-        context.shadowBlur = compact ? 0 : 16;
+        context.shadowColor = `rgba(${accent},${day ? .35 : .9})`;
+        context.shadowBlur = compact ? 0 : day ? 8 : 16;
         context.fillStyle = shine;
         context.fillText(name, cx, cy);
         context.restore();
@@ -257,6 +260,8 @@ export default function HeroGlobe({ locale, labels = true }: { locale: LocaleCod
     watcher.observe(canvas);
     if (!still) window.addEventListener("pointermove", move);
     void document.fonts?.ready.then(() => draw(performance.now()));
+    const themeWatch = new MutationObserver(() => draw(performance.now()));
+    themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
     return () => {
       cancelAnimationFrame(frame);
@@ -264,6 +269,7 @@ export default function HeroGlobe({ locale, labels = true }: { locale: LocaleCod
       visible = false;
       resizer.disconnect();
       watcher.disconnect();
+      themeWatch.disconnect();
       window.removeEventListener("pointermove", move);
     };
   }, [locale, labels]);
