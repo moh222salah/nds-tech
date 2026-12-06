@@ -113,3 +113,8 @@ html[data-theme="light"] footer.nf .nf-bottom { border-top-color: #0a23421a; }
 html[data-theme="light"] footer.nf .nf-mk { border-color: #0a23421f; background: #ffffffb3; color: #27466f; }
 /* room for the floating chat button, which sits on the right */
 footer.nf [dir="ltr"] .nf-bottom, [dir="ltr"] footer.nf .nf-bottom { padding-right: 64px; }
+
+/* Touch targets: footer links get a comfortable tap height on phones. */
+@media (max-width: 700px) {
+  .nf li > a, .nf nav a { display: inline-flex; align-items: center; min-height: 36px; }
+}
