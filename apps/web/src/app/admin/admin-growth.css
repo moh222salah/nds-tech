@@ -92,3 +92,47 @@
 @media (max-width:600px){.gr-grid,.gr-two{grid-template-columns:minmax(0,1fr)}.gr-board{grid-auto-columns:82%}.gr-day{min-height:48px}}
 @media (prefers-reduced-motion:reduce){.gr *{transition:none!important}}
 @media print{.admin-sidebar,.admin-topbar,.page-heading,.admin-footer,.gr .lm-tools,.gr .gr-btn,.gr .lm-refresh{display:none!important}}
+
+/* Analytics embedded under the dashboard overview. */
+.ov-analytics { margin-top: 22px; }
+.gr-embedded { padding: 0; }
+.gr-embedded .gr-embed-title { margin: 0; font-size: 20px; font-weight: 800; }
+.gr-embedded .gr-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+
+/* Analytics inside the overview grid, styled like the overview cards. */
+.ov-analytics { grid-column: 1 / -1; width: 100%; display: grid; gap: 16px; margin: 0; }
+.ov-analytics .gr-embedded { display: grid; gap: 16px; }
+.ov-analytics .lm-head { margin: 0; align-items: center; }
+.ov-analytics .gr-embed-title { margin: 0; font-size: 18px; font-weight: 800; color: #0a2342; }
+.ov-analytics .lm-head p { margin: 2px 0 0; font-size: 12px; color: #6b7c93; }
+.ov-analytics .lm-tools { margin: 0; }
+.ov-analytics .gr-panel, .ov-analytics .gr-kpi { background: #fff; border: 1px solid #e6edf4; border-radius: 18px; padding: 18px; box-shadow: 0 16px 40px -32px #0a234266; }
+.ov-analytics .gr-panel h3 { margin: 0 0 12px; font-size: 15px; font-weight: 800; color: #0a2342; }
+.ov-analytics .gr-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+.ov-analytics .gr-kpi small { font-size: 12px; color: #6b7c93; }
+.ov-analytics .gr-kpi b { display: block; margin-top: 6px; font-size: 28px; font-weight: 800; color: #0a2342; }
+.ov-analytics .gr-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+
+/* Hide the Shortcuts card on the overview. */
+.ov-card.ov-c-quick { display: none !important; }
+
+/* Publishing pipeline card spans the full width of the overview grid. */
+.ov-card.ov-c-pipe { grid-column: 1 / -1 !important; width: 100%; }
+
+.sx-live-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.sx-live-list li { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #24384f; }
+.sx-live-list li span { flex: 1; min-width: 0; }
+.sx-live-list li i { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; font-style: normal; font-size: 12px; font-weight: 800; background: #fdecec; color: #c0392b; }
+.sx-live-list li.ok i { background: #e5f6ef; color: #1f9d62; }
+.sx-live-list li.warn i { background: #fff4d6; color: #a07a00; }
+.sx-live-list li.wait i { background: #eef2f7; color: #6b7c93; }
+.sx-live-list li em { font-style: normal; font-size: 11px; font-weight: 700; color: #6b7c93; direction: ltr; }
+.sx-live > .sx-mini { margin-top: 12px; }
+.sx-fstate { display: inline-block; margin-inline-start: 8px; padding: 1px 8px; border-radius: 20px; font-size: 10.5px; font-style: normal; font-weight: 800; background: #fdecec; color: #c0392b; }
+.sx-fstate.ok { background: #e5f6ef; color: #1f9d62; }
+.sx-fstate.wait { background: #eef2f7; color: #6b7c93; }
+
+/* Site analysis and SEO audit read as one block. */
+.sx-merged { display: grid; gap: 0; }
+.sx-merged > .sx-iss { border-bottom-left-radius: 0; border-bottom-right-radius: 0; margin-bottom: 0; }
+.sx-merged > .sx-audit { border-top-left-radius: 0; border-top-right-radius: 0; margin-top: 0; }

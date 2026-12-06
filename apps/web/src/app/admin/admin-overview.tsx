@@ -315,7 +315,7 @@ function Head({ icon, tone, title, sub, onGo, open }: { icon: string; tone: stri
 }
 
 /* ---------- dashboard ---------- */
-export default function Overview({ onNavigate, locale, userName = "" }: { onNavigate: (key: string) => void; locale: AdminLocale; userName?: string }) {
+export default function Overview({ analytics, onNavigate, locale, userName = "" }: { onNavigate: (key: string) => void; locale: AdminLocale; userName?: string ; analytics?: ReactNode}) {
   const t = T[locale];
   const intlLocale = locale === "ar" ? "ar-EG-u-nu-latn" : "en-US";
   const [data, setData] = useState<OverviewData | null>(null);
@@ -506,6 +506,7 @@ export default function Overview({ onNavigate, locale, userName = "" }: { onNavi
         </section>
       </div>
       </div>
+{analytics}
 <section className="ov-card ov-req" style={rise(11)}>
         <Head icon="inbox" tone="teal" title={t.requests} sub={`${live.loaded ? live.total : "…"}`} onGo={() => go("leads")} open={t.open} />
         <span className="ov-livepill"><i />{t.live}</span>

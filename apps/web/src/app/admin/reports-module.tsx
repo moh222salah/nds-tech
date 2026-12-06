@@ -21,7 +21,7 @@ function tally(leads: Lead[], keys: (lead: Lead) => string[]): Row[] {
   return [...map].map(([label, items]) => ({ label, items })).sort((a, b) => b.items.length - a.items.length);
 }
 
-export default function ReportsModule({ canManage }: { canManage: boolean }) {
+export default function ReportsModule({ canManage, embedded = false }: { canManage: boolean; embedded?: boolean }) {
   const locale = useAdminLocale();
   const t = T[locale];
   const [rows, setRows] = useState<Lead[] | null>(null);
@@ -96,9 +96,11 @@ export default function ReportsModule({ canManage }: { canManage: boolean }) {
   };
 
   return (
-    <div className="lm gr">
+    <div className={embedded ? "lm gr gr-embedded" : "lm gr"}>
+      {/* embedded-trimmed */}
+      {!embedded && <>
       <div className="lm-head">
-        <div><h2>{t.title}</h2><p>{t.sub}</p></div>
+        {embedded ? <div><h3 className="gr-embed-title">{t.title}</h3><p>{t.sub}</p></div> : <div><h2>{t.title}</h2><p>{t.sub}</p></div>}
         <button type="button" className="gr-btn" disabled={!leads.length} onClick={() => downloadCsv("nds-requests.csv", [[t.date, t.name, t.mail, t.company, t.market, t.status, t.service], ...leads.map((l) => [l.created_at.slice(0, 10), l.name, l.email, l.company ?? "", marketName(l.market, locale), STATUS_NAMES[locale][l.status], l.service_interest ?? ""])])}><Icon name="upload" size={15} />{t.export}</button>
         <button type="button" className="gr-btn" onClick={() => window.print()}>{t.print}</button>
         <button className="lm-refresh" onClick={refresh} aria-label={t.refresh} title={t.refresh}><Icon name="refresh" size={15} /></button>
@@ -108,8 +110,10 @@ export default function ReportsModule({ canManage }: { canManage: boolean }) {
         <select value={market} onChange={(event) => setMarket(event.target.value)} aria-label={t.markets}><option value="">{t.markets}</option><option value="sa">{marketName("sa", locale)}</option><option value="eg">{marketName("eg", locale)}</option></select>
         <span className="lm-count">{t.hint}</span>
       </div>
+            </>}
       {error && <p className="gr-note gr-bad" role="alert">{t.error}</p>}
       {rows === null ? <div className="section-loading" /> : <>
+        {!embedded && <>
         <div className="gr-kpis">
           <div className="gr-kpi"><small>{t.total}</small><b>{leads.length}</b></div>
           <div className="gr-kpi"><small>{t.rate}</small><b>{leads.length ? Math.round((converted / leads.length) * 100) : 0}%</b></div>
@@ -127,12 +131,11 @@ export default function ReportsModule({ canManage }: { canManage: boolean }) {
           </div>
           <div className="gr-axis" dir="ltr"><bdi dir="auto">{trend[0]?.label}</bdi><bdi dir="auto">{trend[trend.length - 1]?.label}</bdi></div>
         </div>
+        </>}
         <div className="gr-two">
           {bars(t.status, LEAD_STATUSES.map((status) => ({ label: STATUS_NAMES[locale][status], items: leads.filter((lead) => lead.status === status) })))}
-          {bars(t.market, tally(leads, (lead) => [marketName(lead.market, locale)]))}
           {bars(t.services, tally(leads, (lead) => parseLead(lead).solutions))}
           {bars(t.sectors, tally(leads, (lead) => parseLead(lead).sectors))}
-          {bars(t.sources, tally(leads, (lead) => [lead.source || "website"]))}
         </div>
       </>}
     </div>

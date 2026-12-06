@@ -25,6 +25,7 @@ import "./site-polish.css";
 import SiteFx from "./site-fx";
 import "./nds-fx.css";
 import HeroStage from "./hero-stage";
+import Link from "next/link";
 import HeroRotator from "./hero-rotator";
 import SectionFx from "./section-fx";
 import SectionFx2 from "./section-fx2";
@@ -189,6 +190,9 @@ export default async function LocalizedHomePage({ params }: PageProps) {
             <ul className={home.trust}>
               {ticker[market].slice(0, 4).map((item) => <li key={item}>{item}</li>)}
             </ul>
+            <Link className="nds-hero-contact" data-nds-contact-hero="" href={`/${market}/${locale}/request-proposal`}>
+              <span>{isArabic ? "تواصل معنا" : "Contact us"}</span>
+            </Link>
           </div>
           <HeroGlobe locale={locale} />
         </div>

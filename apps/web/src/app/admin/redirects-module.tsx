@@ -6,6 +6,7 @@ import { getAdminLocale } from "./admin-tr";
 import SeoAudit, { LOCALES, fieldLevels, itemTitle, levelOfScore, scoreItem, type SeoItem } from "./seo-audit";
 import SeoEditor, { SeoIssues, type SeoPatch } from "./seo-editor";
 import "./admin-seo.css";
+import HealthModule from "./health-module";
 
 type Redirect = { id: number; source_path: string; destination: string; status_code: number; is_active: boolean; created_at: string };
 type Notice = { kind: "ok" | "bad"; text: string };
@@ -63,7 +64,7 @@ async function getJson(url: string): Promise<{ ok: boolean; body: { data?: unkno
   }
 }
 
-export default function RedirectsModule({ permissions }: { permissions: string[] }) {
+export default function RedirectsModule({ permissions, onNavigate }: { permissions: string[]; onNavigate: (key: string) => void }) {
   const en = getAdminLocale() === "en";
   const t = (ar: string, e: string) => (en ? e : ar);
   const lang = en ? "en-GB" : "ar-EG";
@@ -87,6 +88,12 @@ export default function RedirectsModule({ permissions }: { permissions: string[]
   const [testPath, setTestPath] = useState("");
   const [preview, setPreview] = useState<SeoItem | null>(null);
   const [copied, setCopied] = useState("");
+  const [fileCodes, setFileCodes] = useState<Record<string, number>>({});
+  useEffect(() => {
+    ["/sitemap.xml", "/robots.txt"].forEach((file) => {
+      fetch(file, { cache: "no-store" }).then((response) => setFileCodes((current) => ({ ...current, [file]: response.status }))).catch(() => setFileCodes((current) => ({ ...current, [file]: 0 })));
+    });
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -163,8 +170,6 @@ export default function RedirectsModule({ permissions }: { permissions: string[]
     { ok: metrics.total > 0 && metrics.longTitle === 0, label: t("العناوين لا تتجاوز 60 حرفًا", "Titles stay within 60 characters"), n: metrics.longTitle },
     { ok: metrics.total > 0 && metrics.longDesc === 0, label: t("الأوصاف لا تتجاوز 160 حرفًا", "Descriptions stay within 160 characters"), n: metrics.longDesc },
     { ok: metrics.total > 0 && metrics.noTranslation === 0, label: t("كل المحتوى متوفر باللغتين", "All content exists in both languages"), n: metrics.noTranslation },
-    { ok: stats.loops === 0, label: t("لا توجد حلقات تحويل", "No redirect loops"), n: stats.loops },
-    { ok: stats.chains === 0, label: t("لا توجد سلاسل تحويل", "No redirect chains"), n: stats.chains }
   ];
 
   const form = useMemo(() => {
@@ -200,7 +205,6 @@ export default function RedirectsModule({ permissions }: { permissions: string[]
       .filter((row) => !needle || (row.rule.source_path + " " + row.rule.destination).toLowerCase().includes(needle));
   }, [flagged, filter, query]);
 
-  const priorities = useMemo(() => seo.map((item) => ({ item, score: scoreItem(item) })).filter((row) => row.score < 100).sort((a, b) => a.score - b.score).slice(0, 5), [seo]);
 
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -315,6 +319,12 @@ export default function RedirectsModule({ permissions }: { permissions: string[]
       </div>
     </div>
 
+    <div className="sx-merged">
+      <SeoIssues items={seo} canManage={canManage} onOpen={setPreview} onApplied={applySaved} />
+
+    <SeoAudit items={seo} loading={loading} error={seoError} onRetry={() => void load()} onPreview={setPreview} />
+    </div>
+
     <div className="sx-grid3">
       <div className="sx-card">
         <div className="sx-head"><h3>{t("توزيع التحويلات", "Redirect mix")}</h3></div>
@@ -334,28 +344,18 @@ export default function RedirectsModule({ permissions }: { permissions: string[]
         </div>
       </div>
 
-      <div className="sx-card">
-        <div className="sx-head"><h3>{t("أولويات التحسين", "Improvement priorities")}</h3></div>
-        {priorities.length === 0 ? <p className="sx-empty sm">{metrics.total === 0 ? t("لا توجد بيانات بعد.", "No data yet.") : t("كل العناصر مكتملة. عمل ممتاز!", "Everything is complete. Great work!")}</p> : <ul className="sx-prio">{priorities.map(({ item, score }) => <li key={item.key}><button type="button" onClick={() => setPreview(item)}>
-          <span className={"sx-sring sm " + levelOfScore(score)} style={{ "--p": score } as CSSProperties}><em>{score}</em></span>
-          <span className="sx-ptxt"><strong>{itemTitle(item, en)}</strong><small dir="ltr">/{item.slug.replace(/^\/+/, "")}</small></span>
-          <span className="sx-go">{t("تحرير", "Edit")}</span></button></li>)}</ul>}
-      </div>
+      {permissions.includes("settings.view") && <HealthModule onNavigate={onNavigate} embedded />}
 
       <div className="sx-card">
         <div className="sx-head"><h3>{t("ملفات الفهرسة", "Indexing files")}</h3></div>
         <p className="sx-sub2">{t("الملفان اللذان تقرؤهما محركات البحث لاكتشاف صفحات الموقع.", "The two files search engines read to discover your pages.")}</p>
         <div className="sx-files">{["/sitemap.xml", "/robots.txt"].map((file) => <div key={file} className="sx-file">
-          <span className="sx-fic"><Glyph d={ICON.globe} /></span><code dir="ltr">{file}</code>
+          <span className="sx-fic"><Glyph d={ICON.globe} /></span><code dir="ltr">{file}<em className={"sx-fstate " + (fileCodes[file] === undefined ? "wait" : fileCodes[file] === 200 ? "ok" : "bad")}>{fileCodes[file] === undefined ? "…" : fileCodes[file] || "—"}</em></code>
           <a className="sx-mini" href={file} target="_blank" rel="noopener noreferrer">{t("فتح", "Open")}</a>
           <button type="button" className="sx-mini" onClick={() => void copy(file, origin + file)}>{copied === file ? t("تم", "Done") : t("نسخ الرابط", "Copy URL")}</button>
         </div>)}</div>
       </div>
     </div>
-
-    <SeoIssues items={seo} canManage={canManage} onOpen={setPreview} onApplied={applySaved} />
-
-    <SeoAudit items={seo} loading={loading} error={seoError} onRetry={() => void load()} onPreview={setPreview} />
 
     <div className="sx-row2">
       {canManage && <form className="sx-card sx-form" onSubmit={create}>

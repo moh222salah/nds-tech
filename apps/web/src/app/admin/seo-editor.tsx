@@ -301,6 +301,7 @@ export function SeoIssues({ items, canManage, onOpen, onApplied }: {
   const en = getAdminLocale() === "en";
   const t = (ar: string, e: string) => (en ? e : ar);
   const [limit, setLimit] = useState(8);
+  const [showList, setShowList] = useState(false);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState("");
   const [result, setResult] = useState<Msg | null>(null);
@@ -390,12 +391,13 @@ export function SeoIssues({ items, canManage, onOpen, onApplied }: {
     <div className="sx-iss-tiles">{tiles.map(([label, n, tone]) => <div key={label} className={"sx-iss-tile " + (n === 0 ? "ok" : tone)}><strong>{n}</strong><span>{label}</span></div>)}</div>
     {items.length === 0 ? <p className="sx-empty sm">{t("لا توجد بيانات للتحليل بعد.", "No data to analyze yet.")}</p>
       : issues.length === 0 ? <p className="sx-empty sm">{t("لا توجد ملاحظات. كل عناصر الموقع سليمة.", "No findings. Every item looks healthy.")}</p>
+      : !showList ? <button type="button" className="sx-more" onClick={() => setShowList(true)}>{t("عرض تفاصيل الملاحظات", "Show finding details")} ({issues.length})</button>
       : <ul className="sx-iss-list">{issues.slice(0, limit).map((issue, index) => <li key={issue.item.key + issue.type + issue.locale + index}>
         <span className={"sx-badge " + ISSUE[issue.type][2]}>{ISSUE[issue.type][en ? 1 : 0]}</span>
         <span className="sx-iss-name"><strong>{itemTitle(issue.item, en)}</strong><small dir="ltr">/{issue.item.slug.replace(/^\/+/, "")}</small></span>
         <span className="sx-badge mute">{issue.locale.toUpperCase()}</span>
         <button type="button" className="sx-mini" onClick={() => onOpen(issue.item)}>{t("تحرير", "Edit")}</button>
       </li>)}</ul>}
-    {issues.length > 8 && <button type="button" className="sx-more" onClick={() => setLimit((value) => (value >= issues.length ? 8 : value + 8))}>{limit >= issues.length ? t("عرض أقل", "Show less") : t("عرض المزيد ...", "Show more ...") + " (" + (issues.length - limit) + ")"}</button>}
+    {showList && issues.length > 8 && <button type="button" className="sx-more" onClick={() => setLimit((value) => (value >= issues.length ? 8 : value + 8))}>{limit >= issues.length ? t("عرض أقل", "Show less") : t("عرض المزيد ...", "Show more ...") + " (" + (issues.length - limit) + ")"}</button>}
   </div>;
 }

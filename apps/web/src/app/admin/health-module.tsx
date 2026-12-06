@@ -14,7 +14,8 @@ type Key = keyof (typeof T)["en"];
 type State = "ok" | "warn" | "bad";
 type Check = { id: string; group: "pages" | "api" | "contact"; label: Key; suffix?: Key; state: State; code?: number; ms?: number; missing?: Key[] };
 
-const PAGES: Array<[Key, string]> = [["homeAr", "/"], ["homeEn", "/en"], ["proposal", "/sa/ar/request-proposal"], ["sitemap", "/sitemap.xml"], ["robots", "/robots.txt"]];
+const PAGES: Array<[Key, string]> = [["homeAr", "/"], ["homeEn", "/en"], ["proposal", "/sa/ar/request-proposal"]];
+const ORDER: string[] = [...PAGES.map(([label]) => label), "dash", "sa", "eg"];
 const FIELDS = ["contact_email", "contact_phone", "address", "whatsapp_url", "linkedin_url", "instagram_url"] as const;
 
 async function probe(id: string, group: "pages" | "api", label: Key, url: string): Promise<Check> {
@@ -42,37 +43,65 @@ async function contactCheck(market: "sa" | "eg"): Promise<Check | null> {
   }
 }
 
-export default function HealthModule({ onNavigate }: { onNavigate: (key: string) => void }) {
+export default function HealthModule({ onNavigate, embedded = false }: { onNavigate: (key: string) => void; embedded?: boolean }) {
   const locale = useAdminLocale();
   const t = T[locale];
   const [checks, setChecks] = useState<Check[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);
+  const [running, setRunning] = useState(true);
 
-  const run = useCallback(async () => {
-    setChecks(null);
-    const results = await Promise.all([
+  const run = useCallback(() => {
+    setChecks([]);
+    setRunning(true);
+    const tasks: Array<Promise<Check | null>> = [
       ...PAGES.map(([label, url]) => probe(label, "pages", label, url)),
       probe("dash", "api", "dash", "/api/admin/dashboard/overview"),
       // The public site shows Saudi Arabia only; Egypt settings are still edited in the dashboard.
       contactCheck("sa"),
       contactCheck("eg")
-    ]);
-    setChecks(results.filter((item): item is Check => item !== null));
+    ];
+    let pending = tasks.length;
+    tasks.forEach((task) => task.then((item) => {
+      if (item) setChecks((current) => [...(current ?? []), item]);
+      pending -= 1;
+      if (!pending) setRunning(false);
+    }));
   }, []);
   useEffect(() => { void run(); }, [run]);
 
+  const ordered = [...(checks ?? [])].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
   const score = checks?.length ? Math.round((checks.reduce((sum, check) => sum + (check.state === "ok" ? 1 : check.state === "warn" ? 0.5 : 0), 0) / checks.length) * 100) : 0;
+
+  if (embedded) {
+    const contactWord = locale === "ar" ? "بيانات التواصل" : "Contact details";
+    return (
+      <div className="sx-card sx-live">
+        <div className="sx-head"><h3>{t.title}</h3><button type="button" className="sx-mini" disabled={running} onClick={run}>{t.run}</button></div>
+        <ul className="sx-live-list">
+          {ORDER.map((id) => {
+            const check = ordered.find((item) => item.id === id);
+            if (!check && !running) return null;
+            const label = (id === "sa" || id === "eg" ? contactWord + " · " : "") + t[id as Key];
+            if (!check) return <li key={id} className="wait"><i>…</i><span>{label}</span></li>;
+            const detail = check.state === "bad" ? String(check.code ?? "—") : check.missing?.length ? `${t.missing}: ${check.missing.length}` : check.ms !== undefined ? `${check.ms} ${t.ms}` : "";
+            return <li key={id} className={check.state === "ok" ? "ok" : check.state === "warn" ? "warn" : ""}><i>{check.state === "ok" ? "✓" : "!"}</i><span>{label}</span><em>{detail}</em></li>;
+          })}
+        </ul>
+        {ordered.some((check) => check.missing?.length) && <button type="button" className="sx-mini" onClick={() => onNavigate("markets")}>{t.fix}</button>}
+      </div>
+    );
+  }
 
   return (
     <div className="lm gr">
-      <div className="lm-head"><div><h2>{t.title}</h2><p>{t.sub}</p></div><button type="button" className="gr-btn" disabled={!checks} onClick={() => void run()}><Icon name="refresh" size={15} />{t.run}</button></div>
-      {!checks ? <div className="section-loading" /> : <>
+      <div className="lm-head"><div><h2>{t.title}</h2><p>{t.sub}</p></div><button type="button" className="gr-btn" disabled={running} onClick={() => void run()}><Icon name="refresh" size={15} />{t.run}</button></div>
+      {!checks || (running && !checks.length) ? <div className="section-loading" /> : <>
         <div className="gr-kpis">
           <div className="gr-kpi"><small>{t.score}</small><b>{score}%</b></div>
           {(["ok", "warn", "bad"] as const).map((state) => <div className={`gr-kpi gr-${state}`} key={state}><small>{t[state]}</small><b>{checks.filter((check) => check.state === state).length}</b></div>)}
         </div>
         {(["pages", "api", "contact"] as const).map((group) => {
-          const items = checks.filter((check) => check.group === group);
+          const items = ordered.filter((check) => check.group === group);
           return items.length ? (
             <div className="gr-panel" key={group}>
               <h3>{t[group]}</h3>
