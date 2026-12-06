@@ -16,9 +16,9 @@ type City = {
 
 /** Add a country here: one line. The entry with hub:true is the origin of the main routes. */
 const CITIES: City[] = [
-  { lat: 24.71, lon: 46.68, ar: "الرياض", en: "Riyadh", arSub: "السعودية", enSub: "Saudi Arabia", hub: true, ox: -.01, oy: .13 },
+  { lat: 24.71, lon: 46.68, ar: "الرياض", en: "Riyadh", arSub: "السعودية", enSub: "Saudi Arabia", hub: true, ox: -.07, oy: -.085 },
   { lat: 30.04, lon: 31.24, ar: "القاهرة", en: "Cairo", arSub: "مصر", enSub: "Egypt", ox: -.12, oy: .1 },
-  { lat: 25.2, lon: 55.27, ar: "دبي", en: "Dubai", arSub: "الإمارات", enSub: "UAE", ox: .15, oy: .02 },
+  { lat: 25.2, lon: 55.27, ar: "دبي", en: "Dubai", arSub: "الإمارات", enSub: "UAE", ox: .13, oy: .09 },
   { lat: 33.31, lon: 44.36, ar: "بغداد", en: "Baghdad", arSub: "العراق", enSub: "Iraq", ox: .02, oy: -.14 },
   { lat: 32.89, lon: 13.19, ar: "طرابلس", en: "Tripoli", arSub: "ليبيا", enSub: "Libya", ox: -.17, oy: -.1 }
 ];
@@ -31,7 +31,7 @@ const toPoint = (lat: number, lon: number): Point => {
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 /** Phone layout: every city is labelled at a smaller size, each placed clear of its neighbours. Offsets are fractions of the canvas size, indexed like CITIES. */
-const COMPACT: Record<number, [number, number]> = { 0: [.02, .085], 1: [-.045, .075], 2: [.06, -.04], 3: [.02, -.075], 4: [0, -.065] };
+const COMPACT: Record<number, [number, number]> = { 0: [.04, .115], 1: [-.08, .06], 2: [.02, .075], 3: [.04, -.1], 4: [-.02, -.095] };
 
 const cityPoints = CITIES.map((c) => toPoint(c.lat, c.lon));
 const hubIndex = Math.max(0, CITIES.findIndex((c) => c.hub));
@@ -98,10 +98,11 @@ export default function HeroGlobe({ locale, labels = true }: { locale: LocaleCod
       pointer.y += (pointer.ty - pointer.y) * .05;
       const seconds = still ? 0 : time / 1000;
       // Sways around longitude 36°E so Libya and the Gulf both stay in view.
-      const yaw = (-36 * Math.PI) / 180 + Math.sin(seconds * .22) * .34 + pointer.x * .5;
-      const pitch = .38 + pointer.y * .3;
+      const yaw = (-36 * Math.PI) / 180 + Math.sin(seconds * .22) * .2 + pointer.x * .5;
+      const pitch = .5 + pointer.y * .25;
       const spin = seconds * .05;
-      const radius = size * .39;
+      // Zoomed in on the Libya-Gulf corridor so the five cities have room; the canvas edge fades out.
+      const radius = size * (compact ? .54 : .5);
 
       const project = ([x, y, z]: Point, turn: number) => {
         const x1 = x * Math.cos(turn) + z * Math.sin(turn);
@@ -183,7 +184,7 @@ export default function HeroGlobe({ locale, labels = true }: { locale: LocaleCod
         const name = locale === "ar" ? city.ar : city.en;
         const float = still ? 0 : Math.sin(seconds * 1.2 + i * 1.7) * 2;
         const off: [number, number] = compact ? (COMPACT[i] ?? [city.ox, city.oy]) : [city.ox, city.oy];
-        const k = compact ? 1 : .75;
+        const k = compact ? 1.25 : 1;
         const cx = p.x + off[0] * size * k * enter;
         const cy = p.y + off[1] * size * k * enter + float + (1 - enter) * 14;
         const nameSize = (city.hub ? title * 1.25 : title * 1.08) * (compact ? .8 : 1);
@@ -202,26 +203,30 @@ export default function HeroGlobe({ locale, labels = true }: { locale: LocaleCod
         context.lineTo(cx, cy);
         context.stroke();
 
-        // Shimmering text with a soft glow
+        // Name on a frosted pill; a light shimmer runs across the letters
         const m = still ? .5 : ((seconds * .35 + i * .27) % 1.6) - .3;
         const mid = clamp(m);
         const shine = context.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0);
         const base = day ? "#0a2342" : "#ffffff";
         shine.addColorStop(0, base);
         shine.addColorStop(clamp(mid - .18), base);
-        shine.addColorStop(mid, day ? (city.hub ? "#b8860b" : "#0f8c7d") : city.hub ? "#ffd86b" : "#8ff3e2");
+        shine.addColorStop(mid, day ? (city.hub ? "#a8730a" : "#0f8c7d") : city.hub ? "#ffd86b" : "#8ff3e2");
         shine.addColorStop(clamp(mid + .18), base);
         shine.addColorStop(1, base);
+        const padX = nameSize * .62, padY = nameSize * .5;
         context.save();
-        context.lineJoin = "round";
-        context.lineWidth = compact ? 3 : 3.5;
-        context.strokeStyle = day ? "rgba(255,255,255,.92)" : "rgba(4,16,38,.55)";
-        context.strokeText(name, cx, cy);
-        context.shadowColor = `rgba(${accent},${day ? .35 : .9})`;
-        context.shadowBlur = compact ? 0 : day ? 8 : 16;
+        context.shadowColor = day ? "rgba(26,79,138,.28)" : "rgba(0,0,0,.45)";
+        context.shadowBlur = compact ? 0 : 14;
+        context.shadowOffsetY = compact ? 0 : 4;
+        pill(context, cx - w / 2 - padX, cy - padY - nameSize * .06, w + padX * 2, padY * 2 + nameSize * .12, (padY * 2) / 2);
+        context.fillStyle = day ? "rgba(255,255,255,.9)" : "rgba(8,28,54,.62)";
+        context.fill();
+        context.restore();
+        context.lineWidth = city.hub ? 1.6 : 1.1;
+        context.strokeStyle = `rgba(${accent},${day ? .75 : .8})`;
+        context.stroke();
         context.fillStyle = shine;
         context.fillText(name, cx, cy);
-        context.restore();
         context.globalAlpha = 1;
       });
       canvas!.dataset.ready = "true";
