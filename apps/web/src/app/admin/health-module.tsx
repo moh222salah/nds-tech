@@ -75,9 +75,9 @@ export default function HealthModule({ onNavigate, embedded = false }: { onNavig
   if (embedded) {
     const contactWord = locale === "ar" ? "بيانات التواصل" : "Contact details";
     return (
-      <div className="sx-card sx-live">
+      <div className="sx-card sx-hlive">
         <div className="sx-head"><h3>{t.title}</h3><button type="button" className="sx-mini" disabled={running} onClick={run}>{t.run}</button></div>
-        <ul className="sx-live-list">
+        <ul className="sx-hlive-list">
           {ORDER.map((id) => {
             const check = ordered.find((item) => item.id === id);
             if (!check && !running) return null;

@@ -39,7 +39,7 @@ const AppearanceModule = dynamic(() => import("./admin-appearance"), { loading: 
 
 const PipelineModule = dynamic(() => import("./pipeline-module"), { loading: sectionLoading });
 const ContactsModule = dynamic(() => import("./contacts-module"), { loading: sectionLoading });
-const ReportsModule = dynamic(() => import("./reports-module"), { loading: sectionLoading });
+const ReportsModule = dynamic(() => import("./reports-module"), { ssr: false, loading: sectionLoading });
 const CalendarModule = dynamic(() => import("./calendar-module"), { loading: sectionLoading });
 const HealthModule = dynamic(() => import("./health-module"), { loading: sectionLoading });
 

@@ -119,15 +119,15 @@
 /* Publishing pipeline card spans the full width of the overview grid. */
 .ov-card.ov-c-pipe { grid-column: 1 / -1 !important; width: 100%; }
 
-.sx-live-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
-.sx-live-list li { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #24384f; }
-.sx-live-list li span { flex: 1; min-width: 0; }
-.sx-live-list li i { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; font-style: normal; font-size: 12px; font-weight: 800; background: #fdecec; color: #c0392b; }
-.sx-live-list li.ok i { background: #e5f6ef; color: #1f9d62; }
-.sx-live-list li.warn i { background: #fff4d6; color: #a07a00; }
-.sx-live-list li.wait i { background: #eef2f7; color: #6b7c93; }
-.sx-live-list li em { font-style: normal; font-size: 11px; font-weight: 700; color: #6b7c93; direction: ltr; }
-.sx-live > .sx-mini { margin-top: 12px; }
+.sx-hlive-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.sx-hlive-list li { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #24384f; }
+.sx-hlive-list li span { flex: 1; min-width: 0; }
+.sx-hlive-list li i { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; font-style: normal; font-size: 12px; font-weight: 800; background: #fdecec; color: #c0392b; }
+.sx-hlive-list li.ok i { background: #e5f6ef; color: #1f9d62; }
+.sx-hlive-list li.warn i { background: #fff4d6; color: #a07a00; }
+.sx-hlive-list li.wait i { background: #eef2f7; color: #6b7c93; }
+.sx-hlive-list li em { font-style: normal; font-size: 11px; font-weight: 700; color: #6b7c93; direction: ltr; }
+.sx-hlive > .sx-mini { margin-top: 12px; }
 .sx-fstate { display: inline-block; margin-inline-start: 8px; padding: 1px 8px; border-radius: 20px; font-size: 10.5px; font-style: normal; font-weight: 800; background: #fdecec; color: #c0392b; }
 .sx-fstate.ok { background: #e5f6ef; color: #1f9d62; }
 .sx-fstate.wait { background: #eef2f7; color: #6b7c93; }
@@ -136,3 +136,9 @@
 .sx-merged { display: grid; gap: 0; }
 .sx-merged > .sx-iss { border-bottom-left-radius: 0; border-bottom-right-radius: 0; margin-bottom: 0; }
 .sx-merged > .sx-audit { border-top-left-radius: 0; border-top-right-radius: 0; margin-top: 0; }
+
+/* Health card: normal card shape, equal-height row with its two neighbours. */
+.sx-hlive { display: flex; flex-direction: column; gap: 12px; border-radius: 18px; background: #fff; }
+.sx-hlive .sx-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sx-hlive-list li > span { overflow-wrap: anywhere; }
+.sx-hlive > .sx-mini { align-self: flex-start; }
