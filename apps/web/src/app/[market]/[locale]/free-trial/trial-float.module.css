@@ -1,0 +1,9 @@
+.float{position:fixed;z-index:41;inset-inline-start:18px;bottom:22px;display:inline-flex;align-items:center;gap:9px;height:46px;padding:0 20px;border:1px solid #1d6fd155;border-radius:999px;cursor:pointer;font:inherit;font-size:14px;font-weight:700;background:linear-gradient(135deg,#2b7fdc,#164e8f);color:#fff;box-shadow:0 10px 28px #164e8f55,0 2px 8px #0002;transition:transform .2s ease,box-shadow .2s ease}
+.float:hover{transform:translateY(-2px);box-shadow:0 14px 32px #164e8f66,0 3px 10px #0002}
+.float:focus-visible{outline:3px solid #4aa3f0;outline-offset:4px}
+.dot{width:8px;height:8px;border-radius:50%;background:#7dffb2;box-shadow:0 0 0 0 #7dffb2aa;animation:ping 2s infinite}
+:global(:root[data-theme="dark"]) .float{background:linear-gradient(135deg,#e6cd7a,#d4af37);color:#0a2342;border-color:#d4af3788;box-shadow:0 10px 28px #000a,0 2px 8px #0004}
+:global(:root[data-theme="dark"]) .dot{background:#0a2342;box-shadow:0 0 0 0 #0a234288}
+@keyframes ping{70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media (max-width:900px){.float{inset-inline-start:12px;bottom:calc(56px + env(safe-area-inset-bottom) + 6px);height:40px;padding:0 15px;font-size:13px}}
+@media (prefers-reduced-motion:reduce){.float{transition:none}.dot{animation:none}}
