@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { LocaleCode, MarketCode } from "@/lib/content-api";
 import p from "../request-proposal/proposal.module.css";
-import f from "./trial-float.module.css";
+import u from "./trial-ui.module.css";
 
 const loadForm = () => import("./trial-form");
 const TrialForm = dynamic(loadForm, { ssr: false, loading: () => <div className={p.loading} aria-hidden="true" /> });
@@ -16,14 +16,14 @@ const copy = {
     title: "جرّب النظام مجانًا 10 أيام",
     summary: "نجهّز لك نظامًا تجريبيًا كاملًا خلال دقائق، بدون بطاقة ائتمان.",
     close: "إغلاق",
-    cta: "جرّب مجانًا 10 أيام",
+    stats: [["10", "أيام تجربة"], ["0", "بطاقة ائتمان"], ["5د", "لتجهيز النظام"]],
     points: ["نظام تجريبي كامل لمدة 10 أيام", "تأكيد بسيط عبر البريد الإلكتروني", "تُستخدم بياناتك لإنشاء النظام والتواصل معك"]
   },
   en: {
     title: "Try it free for 10 days",
     summary: "We set up a full trial system in minutes. No credit card required.",
     close: "Close",
-    cta: "Try free for 10 days",
+    stats: [["10", "days free"], ["0", "credit cards"], ["5m", "to set up"]],
     points: ["A full trial system for 10 days", "Simple confirmation by email", "Your details are used to create the system and contact you"]
   }
 };
@@ -118,10 +118,6 @@ export default function TrialModal({ market, locale }: { market: MarketCode; loc
 
   return (
     <>
-      <button type="button" className={f.float} data-trial-open aria-label={t.cta}>
-        <span className={f.dot} aria-hidden="true" />
-        {t.cta}
-      </button>
       <dialog
         ref={dialog}
         className={p.dialog}
@@ -136,11 +132,13 @@ export default function TrialModal({ market, locale }: { market: MarketCode; loc
       >
         {mounted && (
           <div className={p.shell} ref={shell} tabIndex={-1}>
-            <aside className={p.intro}>
+            <aside className={`${p.intro} ${u.intro}`}>
+              <div className={u.orbs} aria-hidden="true"><i /><i /><i /></div>
               <p className={p.kicker}>NDS TECHNOLOGY · {market.toUpperCase()}</p>
               <h2 id="trial-title">{t.title}</h2>
               <p className={p.lead}>{t.summary}</p>
               <ul className={p.points}>{t.points.map((item) => <li key={item}>{item}</li>)}</ul>
+              <dl className={u.stats}>{t.stats.map(([n, l]) => <div key={l}><dt>{n}</dt><dd>{l}</dd></div>)}</dl>
             </aside>
             <div className={p.main}>
               <TrialForm market={market} locale={locale} />

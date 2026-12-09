@@ -1,13 +1,16 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, InputHTMLAttributes, useState } from "react";
 import type { LocaleCode, MarketCode } from "@/lib/content-api";
 import styles from "../page.module.css";
-import p from "../request-proposal/proposal.module.css";
+import u from "./trial-ui.module.css";
 
 const text = {
   ar: {
     title: "ابدأ تجربتك المجانية",
+    badge: "بدون بطاقة ائتمان",
+    sub: "أدخل بياناتك وسنجهّز نظامك التجريبي الخاص خلال دقائق.",
+    secure: "بياناتك مشفّرة ومحمية",
     name: "الاسم بالكامل",
     email: "البريد الإلكتروني",
     phone: "رقم الهاتف",
@@ -25,6 +28,9 @@ const text = {
   },
   en: {
     title: "Start your free trial",
+    badge: "No credit card required",
+    sub: "Enter your details and we set up your private trial system in minutes.",
+    secure: "Your data is encrypted and protected",
     name: "Full name",
     email: "Email address",
     phone: "Phone",
@@ -81,32 +87,56 @@ export default function TrialForm({ market, locale }: { market: MarketCode; loca
 
   if (sent) {
     return (
-      <div className={p.done2} role="status">
-        <svg className={p.check} viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="25" /><path d="M14 27l8 8 16-17" /></svg>
+      <div className={u.done} role="status">
+        <svg className={u.ring} viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="25" /><path d="M14 27l8 8 16-17" /></svg>
         <h2>{t.thanks}</h2>
         <p>{t.success}</p>
       </div>
     );
   }
 
+  const icon = {
+    name: <path d="M20 21v-1.5a4.5 4.5 0 0 0-4.5-4.5h-7A4.5 4.5 0 0 0 4 19.5V21M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" />,
+    email: <path d="M3 6h18v12H3zM3 7l9 6.5L21 7" />,
+    phone: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z" />,
+    company: <path d="M4 21V4h10v17M14 9h6v12M8 8h2M8 12h2M8 16h2M3 21h18" />
+  };
+  const field = (key: "name" | "email" | "phone" | "company", extra: InputHTMLAttributes<HTMLInputElement> = {}) => (
+    <label className={u.field}>
+      {t[key]}
+      <span className={u.box}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">{icon[key]}</svg>
+        <input value={fields[key]} onChange={(e) => update(key, e.target.value)} {...extra} />
+      </span>
+    </label>
+  );
+
   return (
-    <form className={p.form} onSubmit={submit}>
-      <div className={p.panel}>
-        <h2 className={p.title}>{t.title}</h2>
-        <div className={p.fields}>
-          <label className={p.field}>{t.name}<input value={fields.name} onChange={(e) => update("name", e.target.value)} required maxLength={120} /></label>
-          <label className={p.field}>{t.email}<input type="email" value={fields.email} onChange={(e) => update("email", e.target.value)} required maxLength={255} dir="ltr" /></label>
-          <label className={p.field}>{t.phone}<input value={fields.phone} onChange={(e) => update("phone", e.target.value)} maxLength={40} placeholder={market === "sa" ? "+966" : "+20"} dir="ltr" /></label>
-          <label className={p.field}>{t.company}<input value={fields.company} onChange={(e) => update("company", e.target.value)} required maxLength={160} /></label>
+    <form className={u.form} onSubmit={submit}>
+      <div className={u.scroll}>
+        <div className={u.head}>
+          <span className={u.badge}>{t.badge}</span>
+          <h2 className={u.title}>{t.title}</h2>
+          <p className={u.sub}>{t.sub}</p>
+        </div>
+        <div className={u.fields}>
+          {field("name", { required: true, maxLength: 120, autoComplete: "name" })}
+          {field("email", { type: "email", required: true, maxLength: 255, dir: "ltr", autoComplete: "email" })}
+          {field("phone", { type: "tel", maxLength: 40, dir: "ltr", autoComplete: "tel", placeholder: market === "sa" ? "+966" : "+20" })}
+          {field("company", { required: true, maxLength: 160, autoComplete: "organization" })}
         </div>
         <label className={styles.honeypot} aria-hidden="true">{t.website}<input tabIndex={-1} autoComplete="off" value={fields.website} onChange={(e) => update("website", e.target.value)} /></label>
-        <label className={p.consent}><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} required /><span>{t.consent}</span></label>
+        <label className={u.consent}><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} required /><span>{t.consent}</span></label>
+        {error && <p className={u.error} role="alert">{error}</p>}
       </div>
-
-      {error && <p className={p.error} role="alert">{error}</p>}
-
-      <div className={p.actions}>
-        <button type="submit" className={p.primary} disabled={busy}>{busy ? t.sending : t.send}<span aria-hidden="true">{t.arrow}</span></button>
+      <div className={u.foot}>
+        <span className={u.secure}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6zM9 12l2 2 4-4" /></svg>
+          {t.secure}
+        </span>
+        <button type="submit" className={u.cta} disabled={busy} aria-busy={busy}>
+          {busy ? <><i className={u.spin} aria-hidden="true" />{t.sending}</> : <>{t.send}<span aria-hidden="true">{t.arrow}</span></>}
+        </button>
       </div>
     </form>
   );
