@@ -17,6 +17,7 @@ export const ADMIN_SCREEN_TITLES: Record<string, string> = {
   news: "News",
   media: "Media Library",
   leads: "Leads",
+  trials: "Free Trials",
   seo: "SEO Optimization & Digital Visibility",
   markets: "Markets & Languages",
   users: "Users & Roles",

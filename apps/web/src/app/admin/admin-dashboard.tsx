@@ -10,6 +10,7 @@ import "./admin-users.css";
 import "./admin-security.css";
 import "./admin-seo.css";
 import "./site-content.css";
+import "./trials/trials-admin.css";
 import AdminGeo from "./admin-geo";
 import { adminText, overviewText, type AdminLocale } from "./admin-i18n";
 import { AdminLocaleProvider } from "./admin-locale";
@@ -25,6 +26,7 @@ import { tr, setAdminLocale } from "./admin-tr";
 
 // Each section is downloaded when it is first opened, so the dashboard appears sooner after sign-in.
 const sectionLoading = () => <div className="section-loading" role="status" aria-label="Loading" />;
+const TrialsAdmin = dynamic(() => import("./trials/trials-admin"), { loading: sectionLoading });
 const LeadsModule = dynamic(() => import("./leads-module"), { loading: sectionLoading });
 const ContentModule = dynamic(() => import("./content-module"), { loading: sectionLoading });
 const MediaModule = dynamic(() => import("./media-module"), { loading: sectionLoading });
@@ -46,7 +48,7 @@ const HealthModule = dynamic(() => import("./health-module"), { loading: section
 
 type PageListItem = { id: number; slug: string; type: string; status: string; market_scope: string[]; translations: Array<{ locale: string; title: string; summary?: string; body?: Record<string, unknown> | null; seo_title?: string | null; seo_description?: string | null }> };
 
-type SectionKey = "overview" | "appearance" | "pages" | "navigation" | "services" | "industries" | "projects" | "news" | "media" | "leads" | "seo" | "markets" | "users" | "publishing" | "activity" | "security" | "pipeline" | "contacts" | "reports" | "calendar" | "health";
+type SectionKey = "overview" | "appearance" | "pages" | "navigation" | "services" | "industries" | "projects" | "news" | "media" | "leads" | "trials" | "seo" | "markets" | "users" | "publishing" | "activity" | "security" | "pipeline" | "contacts" | "reports" | "calendar" | "health";
 
 const navigation: { key: SectionKey; label: string; icon: string; group: string }[] = [
   { key: "overview", label: "نظرة عامة", icon: "◫", group: "مساحة العمل" },
@@ -59,6 +61,7 @@ const navigation: { key: SectionKey; label: string; icon: string; group: string 
   { key: "news", label: "الأخبار والمقالات", icon: "▥", group: "إدارة المحتوى" },
   { key: "media", label: "مكتبة الوسائط", icon: "▧", group: "إدارة المحتوى" },
   { key: "leads", label: "النماذج والعملاء المحتملون", icon: "◎", group: "التسويق والنمو" },
+  { key: "trials", label: "التجارب المجانية", icon: "◷", group: "التسويق والنمو" },
   { key: "contacts", label: "دليل العملاء", icon: "♙", group: "التسويق والنمو" },
   { key: "calendar", label: "تقويم المحتوى", icon: "◷", group: "التسويق والنمو" },
   { key: "seo", label: "تحسين الـ SEO والظهور الرقمي", icon: "⌕", group: "التسويق والنمو" },
@@ -70,7 +73,7 @@ const navigation: { key: SectionKey; label: string; icon: string; group: string 
 ];
 
 // Sections added on top of existing data reuse the permission of that data.
-const SECTION_PERMISSION: Partial<Record<SectionKey, string>> = { pipeline: "leads.view", contacts: "leads.view", reports: "leads.view", calendar: "content.view", health: "settings.view" };
+const SECTION_PERMISSION: Partial<Record<SectionKey, string>> = { pipeline: "leads.view", trials: "trials.view", contacts: "leads.view", reports: "leads.view", calendar: "content.view", health: "settings.view" };
 // Hiding "Forms & leads" for a user also hides the screens built from the same requests.
 const isHidden = (key: SectionKey, hidden: string[]) => hidden.includes(key) || ((key === "pipeline" || key === "contacts" || key === "reports") && hidden.includes("leads"));
 
@@ -92,6 +95,7 @@ const sectionDescriptions: Record<SectionKey, string> = {
   news: "أدر الأخبار والمقالات والإعلانات والتصنيفات.",
   media: "نظّم الصور والملفات والبيانات البديلة وحقوق الاستخدام.",
   leads: "راجع رسائل التواصل وطلبات الخدمات والعملاء المحتملون.",
+  trials: "تابع التجارب المجانية ومدّدها أو أوقفها أو أكّد الدفع.",
   seo: "حلّل ظهور الموقع في محركات البحث، وحسّن العناوين والأوصاف، وأدر التحويلات من مكان واحد.",
   markets: "أدر إعدادات السعودية ومصر واللغات المتاحة لكل سوق.",
   users: "أدر حسابات الفريق والأدوار ونطاقات الوصول.",
@@ -550,7 +554,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
                 <div className="side-card"><h3>{tr("سير العمل")}</h3>{workflowSteps.map((step, index) => <div className={`workflow-step ${pageStatus === step.status ? "current" : ""}`} key={step.status}><i>{index + 1}</i><span><strong>{step.label}</strong><small>{step.hint}</small></span>{pageStatus === step.status && <b>{tr("الحالة الحالية")}</b>}</div>)}</div></aside>
             </div>
             </PagesHub>
-          ) : active === "leads" ? <LeadsModule canManage={permissions.includes("leads.manage")} /> : active === "pipeline" ? <PipelineModule canManage={permissions.includes("leads.manage")} /> : active === "contacts" ? <ContactsModule canManage={permissions.includes("leads.manage")} /> : active === "reports" ? <ReportsModule canManage={permissions.includes("leads.manage")} /> : active === "calendar" ? <CalendarModule onNavigate={(key) => selectSection(key as SectionKey)} /> : active === "health" ? <HealthModule onNavigate={(key) => selectSection(key as SectionKey)} /> : active === "services" ? <ContentModule key="service" kind="service" label={activeLabel} permissions={permissions} /> : active === "industries" ? <ContentModule key="industry" kind="industry" label={activeLabel} permissions={permissions} /> : active === "projects" ? <ContentModule key="project" kind="project" label={activeLabel} permissions={permissions} /> : active === "news" ? <ContentModule key="article" kind="article" label={activeLabel} permissions={permissions} /> : active === "media" ? <MediaModule permissions={permissions} /> : active === "users" ? <UsersModule permissions={permissions} /> : active === "navigation" ? <NavigationModule permissions={permissions} /> : active === "seo" ? <RedirectsModule permissions={permissions} onNavigate={(key) => selectSection(key as SectionKey)} /> : active === "markets" ? <MarketSettingsModule permissions={permissions} /> : active === "activity" ? <ActivityModule /> : active === "security" ? <SecurityModule /> : active === "publishing" ? <PublishingModule permissions={permissions} /> : null}
+          ) : active === "trials" ? <TrialsAdmin embedded locale={locale} canManage={permissions.includes("trials.manage")} /> : active === "leads" ? <LeadsModule canManage={permissions.includes("leads.manage")} /> : active === "pipeline" ? <PipelineModule canManage={permissions.includes("leads.manage")} /> : active === "contacts" ? <ContactsModule canManage={permissions.includes("leads.manage")} /> : active === "reports" ? <ReportsModule canManage={permissions.includes("leads.manage")} /> : active === "calendar" ? <CalendarModule onNavigate={(key) => selectSection(key as SectionKey)} /> : active === "health" ? <HealthModule onNavigate={(key) => selectSection(key as SectionKey)} /> : active === "services" ? <ContentModule key="service" kind="service" label={activeLabel} permissions={permissions} /> : active === "industries" ? <ContentModule key="industry" kind="industry" label={activeLabel} permissions={permissions} /> : active === "projects" ? <ContentModule key="project" kind="project" label={activeLabel} permissions={permissions} /> : active === "news" ? <ContentModule key="article" kind="article" label={activeLabel} permissions={permissions} /> : active === "media" ? <MediaModule permissions={permissions} /> : active === "users" ? <UsersModule permissions={permissions} /> : active === "navigation" ? <NavigationModule permissions={permissions} /> : active === "seo" ? <RedirectsModule permissions={permissions} onNavigate={(key) => selectSection(key as SectionKey)} /> : active === "markets" ? <MarketSettingsModule permissions={permissions} /> : active === "activity" ? <ActivityModule /> : active === "security" ? <SecurityModule /> : active === "publishing" ? <PublishingModule permissions={permissions} /> : null}
 
           {showPreview && <div className="preview-overlay" role="dialog" aria-modal="true" aria-label={tr("معاينة المحتوى")}><div className="preview-modal"><div className="preview-modal-head"><div><span className="step-tag">LIVE PREVIEW</span><h2>{tr("معاينة المحتوى")}</h2></div><button onClick={() => setShowPreview(false)} aria-label={tr("إغلاق المعاينة")}>×</button></div><div className="preview-switch"><button className={previewLocale === "ar" ? "selected" : ""} onClick={() => setPreviewLocale("ar")}>العربية</button><button className={previewLocale === "en" ? "selected" : ""} onClick={() => setPreviewLocale("en")}>English</button></div><div className="preview-page" dir={previewLocale === "ar" ? "rtl" : "ltr"}><div className="preview-brand">NDS<span>.</span></div><span className="preview-eyebrow">NDS TECHNOLOGY</span><h1>{previewLocale === "ar" ? arabicTitle : englishTitle}</h1><p>{previewLocale === "ar" ? arabicSummary : englishSummary}</p></div><p className="preview-disclaimer">{tr("معاينة محلية للمدخلات الحالية — لا تمثل صفحة منشورة.")}</p></div></div>}
           <footer className="admin-footer"><span>© 2026 NDS Technology. All rights reserved.</span><span>ADMIN WORKSPACE</span></footer>

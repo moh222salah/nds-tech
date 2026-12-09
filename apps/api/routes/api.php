@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\AdminMediaController;
 use App\Http\Controllers\Api\AdminPageController;
 use App\Http\Controllers\Api\AdminRedirectController;
 use App\Http\Controllers\Api\AdminSettingsController;
+use App\Http\Controllers\Api\AdminTrialController;
 use App\Http\Controllers\Api\PublicRedirectController;
 use App\Http\Controllers\Api\PublicPageController;
 use App\Http\Controllers\Api\AdminUserController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\Api\PublicContentController;
 use App\Http\Controllers\Api\PublicSiteController;
 use App\Http\Controllers\Api\PublicSitemapController;
 use App\Http\Controllers\Api\PublicSiteSettingsController;
+use App\Http\Controllers\Api\PublicTrialController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\LogAdminActivity;
 
@@ -40,6 +42,14 @@ Route::prefix('v1')->group(function (): void {
     Route::get('/public/{collection}', [PublicContentController::class, 'index'])
         ->whereIn('collection', ['services', 'industries', 'projects', 'articles']);
     Route::middleware('throttle:contact')->post('/public/contact', [PublicContactController::class, 'store']);
+
+    Route::middleware('throttle:trial')->group(function (): void {
+        Route::post('/public/trials', [PublicTrialController::class, 'store']);
+        Route::post('/public/trials/verify', [PublicTrialController::class, 'verify']);
+        Route::post('/public/trials/checkout', [PublicTrialController::class, 'checkout']);
+    });
+    // Called by the payment gateway, not by browsers: the signature is checked inside the controller.
+    Route::post('/public/payments/webhook', [PublicTrialController::class, 'webhook']);
 
     Route::middleware('throttle:login')->post('/auth/login', [AuthController::class, 'login']);
     Route::middleware('auth:sanctum')->group(function (): void {
@@ -115,6 +125,13 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/roles', [AdminUserController::class, 'roles']);
             Route::get('/users/{user}/access', [AdminUserController::class, 'access'])->whereNumber('user');
             Route::put('/users/{user}/access', [AdminUserController::class, 'updateAccess'])->whereNumber('user');
+
+            Route::get('/trials', [AdminTrialController::class, 'index']);
+            Route::get('/trials/{trial}', [AdminTrialController::class, 'show']);
+            Route::post('/trials/{trial}/extend', [AdminTrialController::class, 'extend']);
+            Route::post('/trials/{trial}/suspend', [AdminTrialController::class, 'suspend']);
+            Route::post('/trials/{trial}/reactivate', [AdminTrialController::class, 'reactivate']);
+            Route::post('/trials/{trial}/mark-paid', [AdminTrialController::class, 'markPaid']);
 
             Route::get('/leads', [AdminLeadController::class, 'index']);
             Route::get('/leads/{lead}', [AdminLeadController::class, 'show']);

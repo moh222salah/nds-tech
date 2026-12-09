@@ -11,7 +11,7 @@ const ar: Dict = {
   nav: {
     overview: "نظرة عامة", appearance: "مظهر الواجهة", pages: "الصفحات والمحتوى", navigation: "القوائم والتذييل", services: "الخدمات والحلول",
     industries: "القطاعات", projects: "المشروعات ودراسات الحالة", news: "الأخبار والمقالات", media: "مكتبة الوسائط",
-    leads: "النماذج والعملاء المحتملون", seo: "تحسين الـ SEO والظهور الرقمي", markets: "الأسواق واللغات",
+    leads: "النماذج والعملاء المحتملون", trials: "التجارب المجانية", seo: "تحسين الـ SEO والظهور الرقمي", markets: "الأسواق واللغات",
     users: "المستخدمون والصلاحيات", publishing: "النشر والإصدارات", activity: "سجل النشاط", security: "أمان الحساب",
     pipeline: "مسار المبيعات", contacts: "دليل العملاء", reports: "التقارير والتحليلات", calendar: "تقويم المحتوى", health: "حالة الموقع والتكاملات"
   },
@@ -30,6 +30,7 @@ const ar: Dict = {
     news: "أدر الأخبار والمقالات والإعلانات والتصنيفات.",
     media: "نظّم الصور والملفات والبيانات البديلة وحقوق الاستخدام.",
     leads: "راجع رسائل التواصل وطلبات الخدمات والعملاء المحتملون.",
+    trials: "تابع التجارب المجانية ومدّدها أو أوقفها أو أكّد الدفع.",
     seo: "حلّل ظهور الموقع في محركات البحث، وحسّن العناوين والأوصاف، وأدر التحويلات من مكان واحد.",
     markets: "أدر إعدادات السعودية ومصر واللغات المتاحة لكل سوق.",
     users: "أدر حسابات الفريق والأدوار ونطاقات الوصول.",
@@ -55,7 +56,7 @@ const en: Dict = {
   nav: {
     overview: "Overview", appearance: "Site appearance", pages: "Pages & content", navigation: "Menus & footer", services: "Services & solutions",
     industries: "Industries", projects: "Projects & case studies", news: "News & articles", media: "Media library",
-    leads: "Forms & leads", seo: "SEO Optimization & Digital Visibility", markets: "Markets & languages",
+    leads: "Forms & leads", trials: "Free trials", seo: "SEO Optimization & Digital Visibility", markets: "Markets & languages",
     users: "Users & permissions", publishing: "Publishing & versions", activity: "Activity log", security: "Account security",
     pipeline: "Sales pipeline", contacts: "Contacts directory", reports: "Reports & analytics", calendar: "Content calendar", health: "Site health"
   },
@@ -74,6 +75,7 @@ const en: Dict = {
     news: "Manage news, articles, announcements and categories.",
     media: "Organize images, files, alt text and usage rights.",
     leads: "Review contact messages, service requests and leads.",
+    trials: "Track free trials: extend, suspend or confirm payment.",
     seo: "Analyze search visibility, refine titles and descriptions, and manage redirects in one place.",
     markets: "Manage Saudi Arabia and Egypt settings and the languages for each market.",
     users: "Manage team accounts, roles and access scopes.",
