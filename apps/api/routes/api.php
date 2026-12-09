@@ -32,6 +32,8 @@ Route::prefix('v1')->group(function (): void {
     Route::get('/public/sitemap', [PublicSitemapController::class, 'index']);
     Route::get('/public/pages/{slug}', [PublicPageController::class, 'show'])->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*');
     Route::get('/public/site-settings', [PublicSiteSettingsController::class, 'show']);
+    Route::get('/public/brand', [\App\Http\Controllers\Api\BrandController::class, 'show']);
+    Route::get('/public/brand/file/{name}', [\App\Http\Controllers\Api\BrandController::class, 'file'])->where('name', '[A-Za-z0-9._-]+');
     Route::get('/public/redirect', [PublicRedirectController::class, 'show']);
     Route::get('/public/{collection}/{slug}', [PublicContentController::class, 'show'])
         ->whereIn('collection', ['services', 'industries', 'projects', 'articles']);
@@ -61,6 +63,8 @@ Route::prefix('v1')->group(function (): void {
 
             Route::get('/settings', [AdminSettingsController::class, 'show']);
             Route::put('/settings', [AdminSettingsController::class, 'update']);
+            Route::post('/brand', [\App\Http\Controllers\Api\BrandController::class, 'store']);
+            Route::delete('/brand', [\App\Http\Controllers\Api\BrandController::class, 'destroy']);
 
             Route::get('/redirects', [AdminRedirectController::class, 'index']);
             Route::post('/redirects', [AdminRedirectController::class, 'store']);

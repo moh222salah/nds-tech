@@ -1,4 +1,5 @@
 import type { getPublicSite, LocaleCode } from "@/lib/content-api";
+import { BrandLogo } from "@/lib/brand-react";
 import { footerLists, offices, salesEmail } from "./home-content";
 import "./footer-v8.css";
 
@@ -53,7 +54,7 @@ export default function SiteFooter({ locale, brand, settings, footerText }: Prop
 
       <div className="nf-grid">
         <div className="nf-brand">
-          <a className="nf-logo" href={home} aria-label={name}><img src="/_next/image?url=%2Fimages%2Fnds-logo.png&w=384&q=90" srcSet="/_next/image?url=%2Fimages%2Fnds-logo.png&w=256&q=90 1x, /_next/image?url=%2Fimages%2Fnds-logo.png&w=384&q=90 2x" alt={name} width="180" height="60" loading="lazy" decoding="async" /></a>
+          <a className="nf-logo" href={home} aria-label={name}><BrandLogo alt={name} height={60} /></a>
           <p>{ar ? "نبني أنظمة ERP وحلولًا رقمية وتطبيقات تنمّي أعمالك في السعودية ومصر." : "We build ERP systems, digital solutions and apps that grow your business in Saudi Arabia and Egypt."}</p>
           {socials.length > 0 && (
             <div className="nf-social">

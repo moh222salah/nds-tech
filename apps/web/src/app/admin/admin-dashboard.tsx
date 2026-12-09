@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { ADMIN_SCREEN_TITLES, ndsTitle } from "@/lib/page-title";
+import { BrandLogo } from "@/lib/brand-react";
 // Section styles stay in the first load so their order against the shared admin styles does not change.
 import "./admin-activity.css";
 import "./admin-users.css";
@@ -437,7 +438,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
       <aside className={`admin-sidebar ${menuOpen ? "is-open" : ""}`}>
         <AdminCollapseToggle />
         <div className="admin-brand">
-          <a className="admin-logo" href="/admin" aria-label="NDS Technology"><img className="admin-logo-full" src="/images/nds-logo.png" alt="NDS Technology" width="150" height="50" /><span className="brand-mark" aria-hidden="true">N<span>.</span></span></a>
+          <a className="admin-logo" href="/admin" aria-label="NDS Technology"><BrandLogo className="admin-logo-full" alt="NDS Technology" height={50} /><span className="brand-mark" aria-hidden="true">N<span>.</span></span></a>
           
           <button className="sidebar-close" onClick={() => setMenuOpen(false)} aria-label={t.ui.closeMenu}>×</button>
         </div>

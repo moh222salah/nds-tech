@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { LocaleCode, MarketCode, PublicNavigationItem } from "@/lib/content-api";
+import { BrandLogo } from "@/lib/brand-react";
 import { headerCta, headerMenu } from "./header-menu";
 import styles from "./home.module.css";
 import ThemeToggle from "./theme-toggle";
@@ -49,7 +50,7 @@ export default function HomeHeader({ locale, brand, solid }: { market?: MarketCo
     <header className={`${styles.header} ${open ? styles.headerOpen : ""} ${solid ? styles.headerSolid : ""}`}>
       <div className={styles.headerRow}>
         <a className={styles.brand} href={homeHref} aria-label={brand}>
-          <img src="/_next/image?url=%2Fimages%2Fnds-logo.png&w=384&q=90" srcSet="/_next/image?url=%2Fimages%2Fnds-logo.png&w=256&q=90 1x, /_next/image?url=%2Fimages%2Fnds-logo.png&w=384&q=90 2x" alt={brand} width="180" height="60" fetchPriority="high" decoding="async" />
+          <BrandLogo alt={brand} height={60} priority />
         </a>
         <div className={styles.headerTools}>
           <a className={styles.mobileLanguage} href={switchTo} lang={isArabic ? "en" : "ar"} aria-label={isArabic ? "English" : "العربية"}>{isArabic ? "EN" : "ع"}</a>

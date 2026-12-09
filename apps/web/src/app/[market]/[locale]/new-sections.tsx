@@ -1,5 +1,6 @@
 import { Fragment, type CSSProperties } from "react";
 import type { LocaleCode, MarketCode } from "@/lib/content-api";
+import { BrandLogo } from "@/lib/brand-react";
 import { compliance, impact, offices, sectors, type Text } from "./home-content";
 import { CountUp, Reveal } from "./reveal";
 import "./new-sections.css";
@@ -205,7 +206,7 @@ export function Clients(props: Props & { content?: Stored }) {
           <div className="nx-netcard">
             <div className="nx-net" dir="ltr">
               {left.map((n) => <Fragment key={n.key}>{node(n)}<i className="nx-link" /></Fragment>)}
-              <div className="nx-hub"><img src="/_next/image?url=%2Fimages%2Fnds-logo.png&w=256&q=90" alt="NDS" width="150" height="50" loading="lazy" decoding="async" /></div>
+              <div className="nx-hub"><BrandLogo alt="NDS" height={50} /></div>
               {right.map((n) => <Fragment key={n.key}><i className="nx-link" />{node(n)}</Fragment>)}
             </div>
             <p className="nx-netcap">{ar ? "منظومة واحدة تخدم أسواقًا متعددة" : "One platform serving multiple markets"}</p>
