@@ -133,6 +133,13 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/trials/{trial}/reactivate', [AdminTrialController::class, 'reactivate']);
             Route::post('/trials/{trial}/mark-paid', [AdminTrialController::class, 'markPaid']);
 
+            Route::get('/trials', [AdminTrialController::class, 'index']);
+            Route::get('/trials/{trial}', [AdminTrialController::class, 'show']);
+            Route::post('/trials/{trial}/extend', [AdminTrialController::class, 'extend']);
+            Route::post('/trials/{trial}/suspend', [AdminTrialController::class, 'suspend']);
+            Route::post('/trials/{trial}/reactivate', [AdminTrialController::class, 'reactivate']);
+            Route::post('/trials/{trial}/mark-paid', [AdminTrialController::class, 'markPaid']);
+
             Route::get('/leads', [AdminLeadController::class, 'index']);
             Route::get('/leads/{lead}', [AdminLeadController::class, 'show']);
             Route::patch('/leads/{lead}', [AdminLeadController::class, 'update']);

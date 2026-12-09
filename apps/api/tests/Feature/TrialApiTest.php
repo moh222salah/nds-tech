@@ -70,10 +70,7 @@ class TrialApiTest extends TestCase
     {
         Mail::fake();
         $this->postJson('/api/v1/public/trials', $this->form)->assertAccepted();
-        $this->postJson('/api/v1/public/trials', array_merge($this->form, ['company' => 'Another Co']))
-            ->assertUnprocessable()
-            ->assertJsonPath('message', 'email_exists')
-            ->assertJsonValidationErrors(['email']);
+        $this->postJson('/api/v1/public/trials', array_merge($this->form, ['company' => 'Another Co']))->assertAccepted();
 
         $this->assertDatabaseCount('trials', 1);
         $this->assertSame(1, ContactLead::query()->count());

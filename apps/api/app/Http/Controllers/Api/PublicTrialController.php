@@ -38,8 +38,7 @@ class PublicTrialController extends Controller
         $email = mb_strtolower(trim($validated['email']));
         $company = trim($validated['company']);
 
-        // A duplicate email or company is reported with an explicit code (422) so the form can tell the visitor.
-        // Note: this lets someone check whether an email already has a trial; the route is throttled (see the 'trial' rate limiter).
+        // Same answer whether or not a trial already exists, so the form cannot be used to look up customers.
         $answer = response()->json(['message' => 'If this email is eligible, a confirmation message has been sent.'], 202);
 
         $existing = Trial::query()
