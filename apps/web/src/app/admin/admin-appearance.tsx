@@ -11,13 +11,13 @@ import {
   type AppearanceFile, type FontKey, type HeroAppearance, type LocaleKey, type MarketKey, type RGB
 } from "@/lib/appearance-shared";
 
-type Tab = "background" | "texts" | "fonts" | "colors" | "logo";
+type Tab = "background" | "texts" | "fonts" | "colors";
 type Device = "desktop" | "mobile";
 
 const T = {
   ar: {
     title: "مظهر الواجهة", sub: "تحكّم في خلفية الهيرو والنصوص والخطوط والألوان، وشاهد النتيجة لحظيًا قبل النشر.",
-    markets: { sa: "السعودية", eg: "مصر" }, tabs: { background: "الخلفية", texts: "النصوص", fonts: "الخطوط", colors: "الألوان", logo: "الشعار" },
+    markets: { sa: "السعودية", eg: "مصر" }, tabs: { background: "الخلفية", texts: "النصوص", fonts: "الخطوط", colors: "الألوان" },
     saveBtn: "حفظ ونشر", saving: "جارٍ الحفظ...", saved: "تم الحفظ وتحديث الموقع", saveFail: "تعذر الحفظ", unsaved: "تغييرات غير محفوظة", allSaved: "كل شيء محفوظ",
     reset: "استعادة الافتراضي", copyTo: "نسخ إلى {m}", copiedTo: "تم النسخ إلى {m}", openSite: "فتح الموقع",
     loading: "جارٍ تحميل الإعدادات...", denied: "لا تملك صلاحية عرض إعدادات الموقع.", error: "تعذر تحميل الإعدادات.", readOnly: "عرض فقط — تحتاج صلاحية settings.manage للتعديل.",
@@ -41,7 +41,7 @@ const T = {
   },
   en: {
     title: "Site appearance", sub: "Control the hero background, texts, fonts and colors, and see the result live before publishing.",
-    markets: { sa: "Saudi Arabia", eg: "Egypt" }, tabs: { background: "Background", texts: "Texts", fonts: "Fonts", colors: "Colors", logo: "Logo" },
+    markets: { sa: "Saudi Arabia", eg: "Egypt" }, tabs: { background: "Background", texts: "Texts", fonts: "Fonts", colors: "Colors" },
     saveBtn: "Save & publish", saving: "Saving...", saved: "Saved and site updated", saveFail: "Could not save", unsaved: "Unsaved changes", allSaved: "All saved",
     reset: "Restore defaults", copyTo: "Copy to {m}", copiedTo: "Copied to {m}", openSite: "Open site",
     loading: "Loading settings...", denied: "You do not have permission to view site settings.", error: "Could not load the settings.", readOnly: "View only — editing needs the settings.manage permission.",
@@ -353,13 +353,12 @@ export default function AppearanceModule() {
       <div className="ap-body">
         <div className="ap-panel">
           <div className="ap-tabs" role="tablist">
-            {([["background", "image"], ["texts", "translate"], ["fonts", "type"], ["colors", "palette"], ["logo", "image"]] as const).map(([key, icon]) => (
+            {([["background", "image"], ["texts", "translate"], ["fonts", "type"], ["colors", "palette"]] as const).map(([key, icon]) => (
               <button type="button" role="tab" aria-selected={tab === key} key={key} className={tab === key ? "is-on" : ""} onClick={() => setTab(key)}><Icon name={icon} size={16} />{t.tabs[key]}</button>
             ))}
           </div>
 
           <fieldset className="ap-sec" disabled={off}>
-            {tab === "logo" && <BrandPanel canManage={canManage} />}
             {tab === "background" && (
               <>
                 <h4>{t.presets}</h4>
@@ -405,6 +404,15 @@ export default function AppearanceModule() {
               </>
             )}
 
+            {tab === "background" && (
+              <section className="ap-brand-sec" aria-labelledby="ap-brand-title">
+                <header className="ap-brand-head">
+                  <span className="ap-brand-ico"><Icon name="image" size={16} /></span>
+                  <h3 id="ap-brand-title">{adminLocale === "en" ? "Logo" : "الشعار"}</h3>
+                </header>
+                <BrandPanel canManage={canManage} />
+              </section>
+            )}
             {tab === "texts" && (
               <>
                 <div className="ap-row"><b>{t.textLang}</b><Seg value={textLocale} onChange={setTextLocale} options={[{ v: "ar", label: "العربية" }, { v: "en", label: "English" }]} /></div>

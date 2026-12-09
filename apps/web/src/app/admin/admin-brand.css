@@ -25,3 +25,10 @@
 .abr-facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 12px; }
 .abr-facts li { padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, currentColor 8%, transparent); }
 .abr-facts li.warn { background: #e6a23c26; color: #b9770e; }
+
+/* Logo as its own section under Background */
+.ap-brand-sec { margin-top: 22px; padding-top: 20px; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); display: grid; gap: 14px; }
+.ap-brand-head { display: flex; align-items: center; gap: 10px; }
+.ap-brand-head h3 { margin: 0; font-size: 15px; font-weight: 800; }
+.ap-brand-ico { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: #fff; background: linear-gradient(135deg, #2fb7b0, #2878d0); }
+.abr-grid { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
