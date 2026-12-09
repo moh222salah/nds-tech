@@ -6,10 +6,12 @@ use App\Models\ContactLead;
 use App\Models\ContentEntry;
 use App\Models\MediaAsset;
 use App\Models\Page;
+use App\Models\Trial;
 use App\Policies\ContactLeadPolicy;
 use App\Policies\ContentEntryPolicy;
 use App\Policies\MediaAssetPolicy;
 use App\Policies\PagePolicy;
+use App\Policies\TrialPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -29,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(ContactLead::class, ContactLeadPolicy::class);
         Gate::policy(ContentEntry::class, ContentEntryPolicy::class);
         Gate::policy(MediaAsset::class, MediaAssetPolicy::class);
+        Gate::policy(Trial::class, TrialPolicy::class);
 
         RateLimiter::for('login', function (Request $request): array {
             $email = $request->input('email');
@@ -40,6 +43,7 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
         RateLimiter::for('contact', fn (Request $request) => Limit::perMinute(5)->by('contact:'.$this->clientKey($request)));
+        RateLimiter::for('trial', fn (Request $request) => Limit::perMinute(5)->by('trial:'.$this->clientKey($request)));
         RateLimiter::for('mfa', fn (Request $request) => Limit::perMinute(5)->by('mfa:'.$request->user()?->getKey()));
     }
 

@@ -8,6 +8,9 @@ use Illuminate\Console\Scheduling\Schedule;
 use App\Console\Commands\PublishScheduledContent;
 use App\Console\Commands\CreateSuperAdmin;
 use App\Console\Commands\ResetMfa;
+use App\Console\Commands\ProvisionTrials;
+use App\Console\Commands\ProcessTrials;
+use App\Console\Commands\PurgeTrials;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -16,9 +19,12 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    ->withCommands([PublishScheduledContent::class, CreateSuperAdmin::class, ResetMfa::class])
+    ->withCommands([PublishScheduledContent::class, CreateSuperAdmin::class, ResetMfa::class, ProvisionTrials::class, ProcessTrials::class, PurgeTrials::class])
     ->withSchedule(function (Schedule $schedule): void {
         $schedule->command('nds:publish-scheduled')->everyMinute()->withoutOverlapping();
+        // Provisioning can take minutes, so it runs apart from the reminders and expiry.
+        $schedule->command('nds:provision-trials')->everyMinute()->withoutOverlapping(30);
+        $schedule->command('nds:process-trials')->everyFiveMinutes()->withoutOverlapping();
     })
     ->withMiddleware(function (Middleware $middleware): void {
         // Only proxies on private networks (the web container and the host reverse proxy) may report the client IP.
