@@ -1,0 +1,16 @@
+[Unit]
+Description=NDS trial provisioner
+After=network.target mariadb.service
+
+[Service]
+User=frappe
+Group=frappe
+EnvironmentFile=/etc/nds-provisioner.env
+ExecStart=/usr/bin/python3 /opt/nds-provisioner/provisioner.py
+Restart=on-failure
+RestartSec=3
+# The registry file lives here:
+StateDirectory=nds-provisioner
+
+[Install]
+WantedBy=multi-user.target

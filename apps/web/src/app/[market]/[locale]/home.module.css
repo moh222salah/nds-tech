@@ -627,8 +627,8 @@
   .brand::after {
     content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
     background: linear-gradient(105deg, transparent 38%, #ffffffee 50%, transparent 62%) 170% 0 / 260% 100% no-repeat;
-    -webkit-mask: url("/images/nds-logo.png") center / 100% 100% no-repeat;
-    mask: url("/images/nds-logo.png") center / 100% 100% no-repeat;
+    -webkit-mask: var(--nds-logo-mask, url("/images/nds-logo.png")) center / 100% 100% no-repeat;
+    mask: var(--nds-logo-mask, url("/images/nds-logo.png")) center / 100% 100% no-repeat;
     animation: ndsHeaderLogoGlint 4.8s ease-in-out infinite;
   }
 }

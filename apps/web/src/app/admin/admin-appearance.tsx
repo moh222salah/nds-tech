@@ -4,6 +4,7 @@ import "@fontsource-variable/alexandria";
 import "@fontsource-variable/manrope";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { Icon } from "./admin-icons";
+import BrandPanel from "./admin-brand";
 import { useAdminLocale } from "./admin-locale";
 import {
   DIRECTIONS, FONTS, FONT_KEYS, WEIGHTS, contrastRgb, defaultHero, heroVars, hexRgb, mixRgb, sanitizeAppearance,
@@ -403,6 +404,15 @@ export default function AppearanceModule() {
               </>
             )}
 
+            {tab === "background" && (
+              <section className="ap-brand-sec" aria-labelledby="ap-brand-title">
+                <header className="ap-brand-head">
+                  <span className="ap-brand-ico"><Icon name="image" size={16} /></span>
+                  <h3 id="ap-brand-title">{adminLocale === "en" ? "Logo" : "الشعار"}</h3>
+                </header>
+                <BrandPanel canManage={canManage} />
+              </section>
+            )}
             {tab === "texts" && (
               <>
                 <div className="ap-row"><b>{t.textLang}</b><Seg value={textLocale} onChange={setTextLocale} options={[{ v: "ar", label: "العربية" }, { v: "en", label: "English" }]} /></div>

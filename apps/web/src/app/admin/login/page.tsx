@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getAdminSession } from "@/lib/admin-session";
 import { getHeroAppearance } from "@/lib/appearance-store";
 import { ndsTitle } from "@/lib/page-title";
+import { BrandLogo } from "@/lib/brand-react";
 import { heroVars } from "@/lib/appearance-shared";
 import HeroBackdrop from "../../[market]/[locale]/hero-backdrop";
 import HeroStage from "../../[market]/[locale]/hero-stage";
@@ -51,7 +52,7 @@ export default async function AdminLoginPage() {
         </header>
 
         <section className={styles.card} aria-labelledby="login-title">
-          <a href="/" className={styles.mark} aria-label="NDS Technology"><img className={styles.markImg} src="/images/nds-logo.png" alt="NDS Technology" width="900" height="300" /></a>
+          <a href="/" className={styles.mark} aria-label="NDS Technology"><BrandLogo className={styles.markImg} alt="NDS Technology" height={300} sizes="320px" /></a>
           <p className={styles.eyebrow}><i />{t.eyebrow}</p>
           <h1 id="login-title">{t.welcome}</h1>
           <p className={styles.intro}>{t.intro}</p>
