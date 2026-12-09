@@ -3,6 +3,7 @@ import HomeHeader from "../home-header";
 import SiteFooter from "../site-footer";
 import { getPublicSite, type LocaleCode, type MarketCode } from "@/lib/content-api";
 import styles from "../page.module.css";
+import u from "./trial-ui.module.css";
 import proposal from "../request-proposal/proposal.module.css";
 
 export async function resolveTrialParams(params: Promise<{ market: string; locale: string }>) {
@@ -40,7 +41,7 @@ export default async function TrialShell({ market, locale, title, summary, point
             <p className={proposal.lead}>{summary}</p>
             {points && <ul className={proposal.points}>{points.map((item) => <li key={item}>{item}</li>)}</ul>}
           </div>
-          <div className={proposal.card}>{children}</div>
+          <div className={proposal.card}><div className={u.vars}>{children}</div></div>
         </div>
       </section>
       <SiteFooter locale={locale} brand={site?.brand_name} settings={site?.site_settings} footerText={site?.footer_text} />
