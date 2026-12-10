@@ -221,3 +221,6 @@
 .contactForm button:hover:not(:disabled) { translate: 0 -3px; box-shadow: 0 24px 40px -16px #164e8f; }
 :global(html[data-theme="dark"]) .contactForm { background: linear-gradient(160deg, #0d213f, #0a1b35); border-color: #1f3a5f; box-shadow: none; }
 :global(html[data-theme="dark"]) .contactForm label { color: #c4d4e8; }
+
+/* nds-contact-anchor-offset */
+.contact{scroll-margin-top:80px}
