@@ -12,13 +12,15 @@ const T = {
     title: "طلبات التواصل", sub: "تتحدث تلقائيًا كل بضع ثوانٍ", live: "مباشر", refresh: "تحديث",
     total: "الإجمالي", new: "جديد", contacted: "تم التواصل", qualified: "مؤهل", converted: "تحويل ناجح", closed: "مغلق",
     search: "ابحث بالاسم أو البريد أو الشركة أو الخدمة", markets: "كل الأسواق", sa: "السعودية", eg: "مصر",
-    empty: "لا توجد طلبات مطابقة", error: "تعذر تحميل الطلبات", open: "فتح الطلب", none: "—", shown: "معروض"
+    empty: "لا توجد طلبات مطابقة", error: "تعذر تحميل الطلبات", open: "فتح الطلب", none: "—", shown: "معروض",
+    kinds: "نوع الطلب", kindAll: "كل الأنواع", kindTrial: "التجارب المجانية", kindRequest: "الطلبات والاستشارات", trialBadge: "تجربة 10 أيام", requestBadge: "طلب / استشارة"
   },
   en: {
     title: "Contact requests", sub: "Updates automatically every few seconds", live: "Live", refresh: "Refresh",
     total: "Total", new: "New", contacted: "Contacted", qualified: "Qualified", converted: "Converted", closed: "Closed",
     search: "Search by name, email, company or service", markets: "All markets", sa: "Saudi Arabia", eg: "Egypt",
-    empty: "No matching requests", error: "Could not load the requests", open: "Open request", none: "—", shown: "shown"
+    empty: "No matching requests", error: "Could not load the requests", open: "Open request", none: "—", shown: "shown",
+    kinds: "Request type", kindAll: "All types", kindTrial: "Free trials", kindRequest: "Requests & consultations", trialBadge: "10-day trial", requestBadge: "Request / consultation"
   }
 };
 
@@ -40,6 +42,7 @@ export default function LeadsModule({ canManage }: { canManage: boolean }) {
   const [status, setStatus] = useState("");
   const [market, setMarket] = useState("");
   const [query, setQuery] = useState("");
+  const [kind, setKind] = useState<"" | "trial" | "request">("");
 
   useEffect(() => {
     const first = takePendingLead();
@@ -66,13 +69,20 @@ export default function LeadsModule({ canManage }: { canManage: boolean }) {
     return out;
   }, [leads]);
 
+  const isTrial = (lead: Lead) => lead.source === "trial";
+  const kindCounts = useMemo(() => {
+    const trial = leads.filter(isTrial).length;
+    return { all: leads.length, trial, request: leads.length - trial };
+  }, [leads]);
+
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
     return leads.filter((lead: Lead) =>
       (!status || lead.status === status) && (!market || lead.market === market) &&
+      (!kind || (kind === "trial" ? isTrial(lead) : !isTrial(lead))) &&
       (!q || [lead.name, lead.email, lead.company, lead.phone, lead.service_interest, lead.message].some((v) => (v ?? "").toLowerCase().includes(q)))
     );
-  }, [leads, status, market, query]);
+  }, [leads, status, market, query, kind]);
 
   if (openId !== null) return <LeadView id={openId} canManage={canManage} locale={locale} onBack={close} onOpen={open} />;
 
@@ -93,6 +103,14 @@ export default function LeadsModule({ canManage }: { canManage: boolean }) {
         ))}
       </div>
 
+      <div className="lm-kinds" role="group" aria-label={t.kinds}>
+        {([["", t.kindAll, kindCounts.all], ["trial", t.kindTrial, kindCounts.trial], ["request", t.kindRequest, kindCounts.request]] as const).map(([key, label, n]) => (
+          <button type="button" key={key} className={`lm-kind ${key ? `k-${key}` : ""} ${kind === key ? "is-on" : ""}`} aria-pressed={kind === key} onClick={() => setKind(key)}>
+            {label}<b>{n}</b>
+          </button>
+        ))}
+      </div>
+
       <div className="lm-tools">
         <label className="lm-search"><Icon name="search" size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.search} /></label>
         <select value={market} onChange={(event) => setMarket(event.target.value)} aria-label={t.markets}>
@@ -108,10 +126,10 @@ export default function LeadsModule({ canManage }: { canManage: boolean }) {
         <ul className="lm-list">
           {rows.map((lead) => (
             <li key={lead.id}>
-              <a className={`lm-row ls-${lead.status}`} href={`#leads/${lead.id}`} title={t.open}>
+              <a className={`lm-row ls-${lead.status}${isTrial(lead) ? " lm-trial" : ""}`} href={`#leads/${lead.id}`} title={t.open}>
                 <span className="lm-av">{(lead.name || "?").trim().charAt(0).toUpperCase()}{lead.status === "new" && <i />}</span>
                 <span className="lm-main"><strong>{lead.name}</strong><small>{[lead.company, lead.email].filter(Boolean).join(" · ")}</small></span>
-                <span className="lm-svc">{lead.service_interest || t.none}</span>
+                <span className="lm-svc">{isTrial(lead) ? <em className="lm-tag trial">{t.trialBadge}</em> : (lead.service_interest || t.none)}</span>
                 <span className="lm-mk">{lead.market.toUpperCase()} · {lead.locale.toUpperCase()}</span>
                 <span className="ls-badge">{t[lead.status]}</span>
                 <span className="lm-time">{ago(lead.created_at, locale)}</span>
