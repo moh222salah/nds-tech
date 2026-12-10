@@ -191,7 +191,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
               {ticker[market].slice(0, 4).map((item) => <li key={item}>{item}</li>)}
             </ul>
             <div className="nds-hero-cta" data-nds-cta="">
-              <Link className="nds-hero-contact" data-nds-contact-hero="" href={`/${market}/${locale}/request-proposal`}>
+              <Link className="nds-hero-contact" data-nds-contact-hero="" href={`/${market}/${locale}#contact`}>
                 <span>{isArabic ? "تواصل معنا" : "Contact us"}</span>
               </Link>
               <Link className="nds-hero-trial" data-nds-trial-hero="" data-trial-open="" href={`/${market}/${locale}/free-trial`}>
