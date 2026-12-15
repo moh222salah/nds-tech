@@ -37,3 +37,4 @@ next-env.d.ts
 *:Zone.Identifier
 *.sql
 *.sql.gz
+*.sqlite.bak*
