@@ -14,6 +14,9 @@ Everything on this list is real business content that only the owner can supply.
 | C-06 | Support SLA and hours | Support page | Operational commitment | BLOCKED |
 | C-07 | Data residency requirement per market | Architecture, security | Compliance | BLOCKED |
 | C-08 | Company details for both markets | Footer | Legal fact | BLOCKED |
+| C-09 | The true experience and client counters (one set, with the evidence) | Home hero counters | Business fact; the two surfaces currently disagree | BLOCKED |
+| C-10 | Source and rights for the five demo videos and four images | ERP showcase, hero | Ownership and licence | BLOCKED |
+| C-11 | What "ERP Circle" is, and whether NDS implements it | Services, modules | Product fact | BLOCKED |
 
 ## Not on this list, on purpose
 

@@ -54,6 +54,17 @@ Status vocabulary: **VERIFIED**, **IMPLEMENTED**, **BLOCKED**, **NOT STARTED**.
 | Payment provider | Cash on delivery is the only payment path assumed. Any online payment needs the owner's decision and credentials. |
 | Production email provider | Transactional email is not configured. Needed before any real customer message can be sent. |
 
+## G0 outcomes (2026-12-20)
+
+Full discovery is in `docs/g0-discovery.md`. The decisions taken at G0:
+
+| ID | Decision | Source |
+| --- | --- | --- |
+| R-013 | Discovery is recorded once, in `docs/g0-discovery.md`, and is the input to G1. It is updated in place, never duplicated. | Protocol 11.1, R-004 |
+| R-014 | The counters on both surfaces are unbacked and disagree (+10 years / +50 clients on the live WordPress site, 15+ / 27+ in this build). Neither ships until the owner evidences one set. | Protocol 01.4, C-09 |
+| R-015 | The ZATCA statement is "built to ZATCA phase-2 requirements". No certification or accreditation word appears without the authority's documentation. | Protocol 06 row 07-08, R-011 |
+| R-016 | The public build runs on a vercel.app host until the owner decides whether `nds-technology.com` switches to it. WordPress is untouched until then. | Protocol 01.11, owner decision pending |
+
 ## How this file changes
 
 Every decision taken during a gate is appended here in the same pull request that implements it. A decision the owner reverses is marked reversed with the replacement recorded next to it, never deleted.
