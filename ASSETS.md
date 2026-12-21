@@ -26,13 +26,23 @@ Licence status for each font used in this project is recorded here at gate G1, b
 
 | Font | Weights | Source | Licence | Status |
 | --- | --- | --- | --- | --- |
-| (none chosen yet) | - | - | - | NOT STARTED |
+| Alexandria Variable | 100 to 900, variable | Google Fonts, self-hosted at `apps/web/public/fonts/alexandria-arabic-wght-normal.woff2` and `alexandria-latin-wght-normal.woff2` | SIL Open Font License 1.1 | IMPLEMENTED; licence text not yet in the repository, add at G2 |
+| Manrope Variable | 200 to 800, variable | Google Fonts, self-hosted at `apps/web/public/fonts/manrope-latin-wght-normal.woff2` | SIL Open Font License 1.1 | IMPLEMENTED; licence text not yet in the repository, add at G2 |
+| IBM Plex Mono | 400, 500 | Google Fonts, to be self-hosted under `apps/web/public/fonts/` | SIL Open Font License 1.1 | NOT STARTED (G2) |
+
+Arabic and Latin are paired deliberately: Alexandria carries both scripts at body sizes, Manrope carries Latin display and interface text, and IBM Plex Mono is Latin only, used for code, document IDs, VAT numbers and tabular figures. Arabic inside a code block renders in Alexandria, never in a fallback.
 
 ## 3D and motion
 
 | Item | Format | Source | Licence | Status |
 | --- | --- | --- | --- | --- |
 | (none chosen yet) | - | - | - | NOT STARTED |
+
+## Icons
+
+| Item | Format | Source | Licence | Status |
+| --- | --- | --- | --- | --- |
+| Lucide subset | Inline SVG, tree-shaken per icon, 24px grid, 2px stroke | https://lucide.dev | ISC | NOT STARTED (G2); icons are never shipped as a font |
 
 ## Generated imagery
 
