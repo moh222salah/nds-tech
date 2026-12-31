@@ -5,7 +5,7 @@ const liveBaseURL = process.env.PLAYWRIGHT_BASE_URL;
 export default defineConfig({
   testDir: "./e2e",
   projects: [
-    { name: "setup", testMatch: /auth\.setup\.ts/ },
+    { name: "setup", testMatch: /auth\.setup\.ts/, retries: 0 },
     {
       name: "chromium",
       dependencies: ["setup"],
