@@ -14,7 +14,18 @@ export async function signIn(page: Page, account: { email: string; password: str
   await page.goto("/admin/login");
   await page.locator('input[name="username"]').fill(account.email);
   await page.locator('input[name="password"]').fill(account.password);
+
+  const login = page.waitForResponse((response) =>
+    response.url().includes("/api/auth/login") && response.request().method() === "POST"
+  );
   await page.getByRole("button", { name: /تسجيل الدخول/ }).click();
+  const response = await login;
+
+  if (response.status() !== 200) {
+    const alert = await page.locator('[role="alert"]').first().innerText().catch(() => "");
+    throw new Error(`sign-in for ${account.email} returned ${response.status()}: ${alert || "no message shown"}`);
+  }
+
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.locator("h1")).toContainText("نظرة عامة");
 }
