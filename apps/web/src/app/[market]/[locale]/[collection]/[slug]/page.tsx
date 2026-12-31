@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublicContent, getPublicContentItem, getPublicSite, type LocaleCode, type MarketCode } from "@/lib/content-api";
 import { contentSections, sectionLines, sectionText, type SectionKind } from "@/lib/content-sections";
+import { getStaticAlternates } from "@/lib/seo";
 import styles from "../../page.module.css";
 import HomeHeader from "../../home-header";
 import SiteFooter from "../../site-footer";
@@ -50,12 +51,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: resolved.item.seo_title || resolved.item.title,
     description: resolved.item.seo_description || resolved.item.summary || undefined,
-    alternates: { canonical: `${resolved.locale === "en" ? "/en" : ""}/${resolved.collection}/${resolved.item.slug}`, languages: { ar: `/${resolved.collection}/${resolved.item.slug}`, en: `/en/${resolved.collection}/${resolved.item.slug}` } },
+    alternates: { canonical: `/${resolved.market}/${resolved.locale}/${resolved.collection}/${resolved.item.slug}`, languages: getStaticAlternates(`/${resolved.collection}/${resolved.item.slug}`) },
     openGraph: {
       type: resolved.collection === "articles" ? "article" : "website",
       siteName: "NDS Technology",
       locale: resolved.locale === "ar" ? "ar_AR" : "en_US",
-      url: `${resolved.locale === "en" ? "/en" : ""}/${resolved.collection}/${resolved.item.slug}`,
+      url: `/${resolved.market}/${resolved.locale}/${resolved.collection}/${resolved.item.slug}`,
       title: resolved.item.seo_title || resolved.item.title,
       description: resolved.item.seo_description || resolved.item.summary || undefined,
       ...(resolved.item.image ? { images: [{ url: resolved.item.image.url, alt: resolved.item.image.alt }] } : {})
@@ -134,7 +135,7 @@ export default async function PublicContentDetailPage({ params }: Props) {
         <h2>{locale === "ar" ? "لديك احتياج مشابه؟" : "Have a similar need?"}</h2>
         <a href={`/${market}/${locale}/request-proposal`}>{locale === "ar" ? "اطلب عرض سعر" : "Request a proposal"}</a>
       </section>
-      <SiteFooter locale={locale} brand={site?.brand_name} settings={site?.site_settings} footerText={site?.footer_text} />
+      <SiteFooter market={market} locale={locale} brand={site?.brand_name} settings={site?.site_settings} footerText={site?.footer_text} />
     </main>
   );
 }

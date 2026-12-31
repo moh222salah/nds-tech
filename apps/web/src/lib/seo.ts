@@ -1,4 +1,4 @@
-import { getPublicSite, type LocaleCode, type MarketCode, type PublicSiteContent } from "@/lib/content-api";
+import type { LocaleCode, MarketCode, PublicSiteContent } from "@/lib/content-api";
 
 const variants: Array<[string, MarketCode, LocaleCode]> = [
   ["ar-SA", "sa", "ar"],
@@ -9,27 +9,27 @@ const variants: Array<[string, MarketCode, LocaleCode]> = [
 
 /** hreflang for pages that exist in every market and language. */
 export function getStaticAlternates(path: string): Record<string, string> {
-  return Object.fromEntries(variants.map(([tag, market, locale]) => [tag, `/${market}/${locale}${path}`]));
-}
-
-const locales: LocaleCode[] = ["ar", "en"];
-
-/** The site has no market in its URLs: Arabic lives at the root and English under /en. */
-export function publicPathOfRoute(route: string): string | null {
-  const match = /^\/(?:sa|eg)\/(ar|en)(\/.*)?$/.exec(route);
-  if (!match) return null;
-  const rest = match[2] ?? "";
-  return match[1] === "en" ? "/en" + rest : rest || "/";
-}
-
-/** hreflang for the home page, limited to the languages that have published content. */
-export async function getHomeAlternates(): Promise<Record<string, string>> {
-  const results = await Promise.all(locales.map((locale) => getPublicSite("sa", locale)));
-  const ready = locales.filter((_, index) => results[index].kind === "ready");
   return {
-    ...Object.fromEntries(ready.map((locale) => [locale, locale === "en" ? "/en" : "/"])),
-    ...(ready.includes("ar") ? { "x-default": "/" } : {})
+    ...Object.fromEntries(variants.map(([tag, market, locale]) => [tag, `/${market}/${locale}${path}`])),
+    "x-default": `/sa/ar${path}`
   };
+}
+
+/** Canonical path for a page of one market and one language. */
+export function routePath(market: string, locale: string, path = ""): string {
+  return `/${market}/${locale}${path}`;
+}
+
+/** Every public page lives under its market and language: /{market}/{locale}/... */
+export function publicPathOfRoute(route: string): string | null {
+  const match = /^\/(sa|eg)\/(ar|en)(\/.*)?$/.exec(route);
+  if (!match) return null;
+  return `/${match[1]}/${match[2]}${match[3] ?? ""}`;
+}
+
+/** hreflang for the home page: one canonical URL per market and language. */
+export function getHomeAlternates(): Record<string, string> {
+  return getStaticAlternates("");
 }
 
 export function organizationJsonLd(site: PublicSiteContent, path: string): string {

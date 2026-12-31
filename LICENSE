@@ -1,0 +1,17 @@
+Copyright (c) 2026 NDS Technology. All rights reserved.
+
+This repository and its contents are proprietary and confidential.
+
+No permission is granted to use, copy, modify, merge, publish, distribute,
+sublicense, sell, host or create derivative works from any part of this
+software, in source or compiled form, without the prior written permission of
+NDS Technology.
+
+Access to this repository, or to a deployment built from it, does not grant a
+license to any part of it.
+
+Third-party dependencies remain under their own licenses as recorded by the
+package managers (composer.lock, package-lock.json).
+
+Requests for permission: contact NDS Technology through the form on
+https://nds-technology.com.

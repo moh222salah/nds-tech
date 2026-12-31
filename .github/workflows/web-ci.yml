@@ -5,10 +5,12 @@ on:
     branches: [main]
     paths:
       - "apps/web/**"
+      - "apps/api/**"
       - ".github/workflows/web-ci.yml"
   pull_request:
     paths:
       - "apps/web/**"
+      - "apps/api/**"
       - ".github/workflows/web-ci.yml"
   workflow_dispatch:
 
@@ -21,33 +23,121 @@ concurrency:
 
 jobs:
   verify:
-    name: TypeScript, production build and browser E2E
+    name: TypeScript, production build and browser E2E against the real stack
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: apps/web
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: nds_tech_test
+          POSTGRES_USER: nds
+          POSTGRES_PASSWORD: ci-only-not-a-secret
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer:v2
+          extensions: bcmath, ctype, curl, dom, fileinfo, gd, mbstring, pdo_pgsql, pdo_sqlite, tokenizer, xml
+          coverage: none
+
+      - name: Install API dependencies
+        working-directory: apps/api
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Prepare the API environment and database
+        working-directory: apps/api
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: "5432"
+          DB_DATABASE: nds_tech_test
+          DB_USERNAME: nds
+          DB_PASSWORD: ci-only-not-a-secret
+          E2E_ADMIN_EMAIL: e2e-admin@nds.test
+          E2E_ADMIN_PASSWORD: e2e-test-password-1234
+          E2E_EDITOR_EMAIL: e2e-editor@nds.test
+          E2E_EDITOR_PASSWORD: e2e-editor-password-1234
+          E2E_USERS_EMAIL: e2e-users@nds.test
+          E2E_USERS_PASSWORD: e2e-users-password-1234
+          E2E_MFA_EMAIL: e2e-mfa@nds.test
+          E2E_MFA_PASSWORD: e2e-mfa-password-1234
+          E2E_MFA_SECRET: JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP
+          E2E_SETUP_EMAIL: e2e-setup@nds.test
+          E2E_SETUP_PASSWORD: e2e-setup-password-1234
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          php artisan migrate --force
+          php artisan db:seed --force
+          php artisan db:seed --class=HomePageSeeder --force
+          php artisan db:seed --class=E2eAdminSeeder --force
+          php artisan storage:link
+
+      - name: Install web dependencies
+        working-directory: apps/web
         run: npm ci --no-audit --no-fund
+
       - name: Type check
+        working-directory: apps/web
         run: npx tsc --noEmit
+
       - name: Build Next.js
+        working-directory: apps/web
+        env:
+          API_BASE_URL: http://127.0.0.1:8000/api
+          NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:8000/api
+          NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
         run: npm run build
+
       - name: Cache Playwright Chromium
         id: playwright-cache
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-chromium-${{ hashFiles('apps/web/package-lock.json') }}
+
       - name: Install Playwright browser
         if: steps.playwright-cache.outputs.cache-hit != 'true'
+        working-directory: apps/web
         run: npx playwright install chromium
-      - name: Run browser end-to-end tests
+
+      - name: Run browser end-to-end tests against the real API and database
+        working-directory: apps/web
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: "5432"
+          DB_DATABASE: nds_tech_test
+          DB_USERNAME: nds
+          DB_PASSWORD: ci-only-not-a-secret
+          E2E_PHP: php
+          E2E_ADMIN_EMAIL: e2e-admin@nds.test
+          E2E_ADMIN_PASSWORD: e2e-test-password-1234
+          E2E_EDITOR_EMAIL: e2e-editor@nds.test
+          E2E_EDITOR_PASSWORD: e2e-editor-password-1234
+          E2E_USERS_EMAIL: e2e-users@nds.test
+          E2E_USERS_PASSWORD: e2e-users-password-1234
+          E2E_MFA_EMAIL: e2e-mfa@nds.test
+          E2E_MFA_PASSWORD: e2e-mfa-password-1234
+          E2E_MFA_SECRET: JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP
+          E2E_SETUP_EMAIL: e2e-setup@nds.test
+          E2E_SETUP_PASSWORD: e2e-setup-password-1234
         run: npm run test:e2e

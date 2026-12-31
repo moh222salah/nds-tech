@@ -44,7 +44,7 @@ export default async function TrialShell({ market, locale, title, summary, point
           <div className={proposal.card}><div className={u.vars}>{children}</div></div>
         </div>
       </section>
-      <SiteFooter locale={locale} brand={site?.brand_name} settings={site?.site_settings} footerText={site?.footer_text} />
+      <SiteFooter market={market} locale={locale} brand={site?.brand_name} settings={site?.site_settings} footerText={site?.footer_text} />
     </main>
   );
 }

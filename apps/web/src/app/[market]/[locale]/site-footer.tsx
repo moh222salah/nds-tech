@@ -1,11 +1,11 @@
-import type { getPublicSite, LocaleCode } from "@/lib/content-api";
+import type { getPublicSite, LocaleCode, MarketCode } from "@/lib/content-api";
 import { BrandLogo } from "@/lib/brand-react";
 import { footerLists, offices, salesEmail } from "./home-content";
 import "./footer-v8.css";
 
 type Ready = Extract<Awaited<ReturnType<typeof getPublicSite>>, { kind: "ready" }>;
 type Settings = Ready["data"]["site_settings"];
-type Props = { locale: LocaleCode; brand?: string | null; settings?: Settings; footerText?: string | null };
+type Props = { market?: MarketCode; locale: LocaleCode; brand?: string | null; settings?: Settings; footerText?: string | null };
 
 const ico = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
 const Mail = () => <svg {...ico}><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m3 7 9 6 9-6" /></svg>;
@@ -18,10 +18,11 @@ const Up = () => <svg {...ico}><path d="M12 19V5M6 11l6-6 6 6" /></svg>;
 const Arrow = () => <svg {...ico}><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
 
 /** One footer for every public page. */
-export default function SiteFooter({ locale, brand, settings, footerText }: Props) {
+export default function SiteFooter({ market = "sa", locale, brand, settings, footerText }: Props) {
   const ar = locale === "ar";
-  const home = ar ? "/" : "/en";
-  const prefix = ar ? "" : "/en";
+  // Every public page lives under its market and language; the footer must link there too.
+  const prefix = `/${market}/${locale}`;
+  const home = prefix;
   const name = brand || "NDS Technology";
   const link = (href: string) => (href.startsWith("#") ? `${home}${href}` : href);
   const email = settings?.contact_email || salesEmail;

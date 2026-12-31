@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import type { LocaleCode, MarketCode } from "@/lib/content-api";
 import { sectors } from "./home-content";
 import { Reveal } from "./reveal";
@@ -18,6 +18,9 @@ export default function SectorShowcase({ market, locale }: Props) {
   const sector = sectors[active];
   const modules = sector.modules[locale];
   const challenges = sector.challenges[locale];
+  // Arrow keys must move focus with the selection: a roving tabindex without focus leaves
+  // keyboard users on the old tab while the panel changes underneath them.
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const next = () => setActive((i) => (i + 1) % sectors.length);
   const pick = (i: number) => { setActive(i); setAuto(false); };
@@ -25,7 +28,9 @@ export default function SectorShowcase({ market, locale }: Props) {
     if (!["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"].includes(event.key)) return;
     event.preventDefault();
     const step = event.key === "ArrowUp" || event.key === "ArrowLeft" ? -1 : 1;
-    pick((active + step + sectors.length) % sectors.length);
+    const nextIndex = (active + step + sectors.length) % sectors.length;
+    pick(nextIndex);
+    tabRefs.current[nextIndex]?.focus();
   };
 
   return (
@@ -52,10 +57,11 @@ export default function SectorShowcase({ market, locale }: Props) {
         </Reveal>
 
         <div className="sx-wrap">
-          <div className="sx-tabs" role="tablist" aria-orientation="vertical" onKeyDown={onKey}>
+          <div className="sx-tabs" role="tablist" aria-label={ar ? "القطاعات" : "Industries"} aria-orientation="vertical" onKeyDown={onKey}>
             {sectors.map((s, i) => (
               <button
                 key={s.id}
+                ref={(element) => { tabRefs.current[i] = element; }}
                 type="button"
                 role="tab"
                 aria-selected={i === active}
