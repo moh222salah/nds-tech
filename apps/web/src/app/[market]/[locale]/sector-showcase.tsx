@@ -52,7 +52,7 @@ export default function SectorShowcase({ market, locale }: Props) {
         </Reveal>
 
         <div className="sx-wrap">
-          <div className="sx-tabs" role="tablist" aria-orientation="vertical" onKeyDown={onKey}>
+          <div className="sx-tabs" role="tablist" aria-label={ar ? "القطاعات" : "Industries"} aria-orientation="vertical" onKeyDown={onKey}>
             {sectors.map((s, i) => (
               <button
                 key={s.id}
