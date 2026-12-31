@@ -37,6 +37,7 @@ class E2eAdminSeeder extends Seeder
         $this->marketSettings();
         $this->editor();
         $this->usersOnly();
+        $this->setupAccount();
         $this->content();
     }
 
@@ -76,6 +77,37 @@ class E2eAdminSeeder extends Seeder
 
         $user = User::query()->firstOrNew(['email' => mb_strtolower($email)]);
         $user->forceFill(['name' => 'E2E Content Manager', 'password' => Hash::make($password)]);
+        $user->save();
+
+        if ($role) {
+            $user->roles()->syncWithoutDetaching([$role->id]);
+        }
+    }
+
+    /**
+     * A fresh account for the two-step verification test: it starts with no MFA at all,
+     * so every run exercises the real setup flow instead of depending on a previous run.
+     */
+    private function setupAccount(): void
+    {
+        $email = trim((string) env('E2E_SETUP_EMAIL'));
+        $password = (string) env('E2E_SETUP_PASSWORD');
+
+        if ($email === '' || $password === '') {
+            return;
+        }
+
+        $role = Role::query()->where('slug', 'super-admin')->first();
+
+        $user = User::query()->firstOrNew(['email' => mb_strtolower($email)]);
+        $user->forceFill([
+            'name' => 'E2E Setup Administrator',
+            'password' => Hash::make($password),
+            'mfa_secret' => null,
+            'mfa_recovery_codes' => null,
+            'mfa_last_step' => null,
+            'mfa_enabled_at' => null
+        ]);
         $user->save();
 
         if ($role) {
