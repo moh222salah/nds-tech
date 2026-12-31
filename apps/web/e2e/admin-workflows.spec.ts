@@ -1,74 +1,40 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { createPage, readPage, uniqueSlug } from "./admin-fixtures";
 
-test.describe.configure({ retries: 0, timeout: 20_000 });
+test.describe.configure({ retries: 0, timeout: 45_000 });
+test.use({ storageState: "e2e/.auth/admin.json" });
 
-async function authenticate(page: Page) {
-  await page.context().addCookies([{
-    name: "nds_admin_session",
-    value: "e2e-super-admin-token",
-    domain: "127.0.0.1",
-    path: "/",
-    httpOnly: true,
-    secure: false,
-    sameSite: "Lax"
-  }]);
+test.beforeEach(async ({ page }) => {
   await page.goto("/admin");
-  await expect(page.getByText("نظرة عامة على الموقع")).toBeVisible();
-}
-
-test("page editor saves Arabic and English fields together through the BFF", async ({ page }) => {
-  const captured: { value: Record<string, any> | null } = { value: null };
-  await page.route("**/api/admin/pages**", async (route) => {
-    if (route.request().method() === "POST") {
-      captured.value = route.request().postDataJSON();
-      await route.fulfill({ json: { data: { id: 41, status: "draft" } } });
-      return;
-    }
-    await route.fulfill({ json: { data: [], current_page: 1, per_page: 50, total: 0, last_page: 1 } });
-  });
-
-  await authenticate(page);
-  await page.getByText("صفحات الموقع", { exact: true }).click();
-  await page.getByPlaceholder("page-slug").fill("e2e-bilingual-page");
-  await page.getByPlaceholder("أدخل عنوان الصفحة").fill("صفحة اختبار عربية");
-  await page.getByPlaceholder("Write a clear summary...").fill("English summary for the test page");
-  await page.getByPlaceholder("Enter page title").fill("English test page");
-  await page.getByPlaceholder("اكتب وصفًا واضحًا...").fill("وصف صفحة الاختبار");
-  await page.getByPlaceholder("اكتب محتوى الصفحة باللغة العربية...").fill("تفاصيل الصفحة العربية");
-  await page.getByPlaceholder("Write the page content in English...").fill("English page details");
-  await page.getByRole("button", { name: /حفظ كمسودة/ }).click();
-
-  await expect(page.getByText(/تم حفظ المسودة بنجاح/)).toBeVisible();
-  expect(captured.value).not.toBeNull();
-  expect(captured.value?.slug).toBe("e2e-bilingual-page");
-  expect(captured.value?.translations.ar.title).toBe("صفحة اختبار عربية");
-  expect(captured.value?.translations.en.title).toBe("English test page");
-  expect(captured.value?.translations.ar.summary).toBe("وصف صفحة الاختبار");
-  expect(captured.value?.translations.en.summary).toBe("English summary for the test page");
-  expect(captured.value?.translations.ar.body.content).toBe("تفاصيل الصفحة العربية");
-  expect(captured.value?.translations.en.body.content).toBe("English page details");
+  await expect(page.locator("h1")).toContainText("نظرة عامة");
 });
 
-test("content manager creates a bilingual service draft", async ({ page }) => {
-  const captured: { value: Record<string, any> | null } = { value: null };
-  await page.route("**/api/admin/content**", async (route) => {
-    const request = route.request();
-    if (request.method() === "POST") {
-      captured.value = request.postDataJSON();
-      await route.fulfill({ json: { data: { id: 52, status: "draft" } } });
-      return;
-    }
-    if (request.url().includes("/revisions")) {
-      await route.fulfill({ json: { data: [] } });
-      return;
-    }
-    await route.fulfill({ json: { data: [], current_page: 1, per_page: 50, total: 0, last_page: 1 } });
-  });
+const png = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64"
+);
 
-  await authenticate(page);
+test("the pages section edits the public site content and saves it live", async ({ page }) => {
+  await page.getByRole("button", { name: /الصفحات والمحتوى/ }).first().click();
+  await expect(page.getByRole("heading", { name: "محتوى الموقع العام" })).toBeVisible();
+
+  await page.locator(".sc-nav .sc-card.live").first().click();
+  const marker = uniqueSlug("site-content");
+  await page.locator(".sc-field input").first().fill(marker);
+  await page.getByRole("button", { name: /حفظ وتطبيق على الموقع/ }).click();
+  await expect(page.getByText(/تم الحفظ/)).toBeVisible();
+
+  const saved = await page.request.get("/api/admin/settings?market=sa&locale=ar");
+  expect(saved.status()).toBe(200);
+  expect(JSON.stringify((await saved.json()).data.settings)).toContain(marker);
+});
+
+test("the content editor creates a bilingual service draft", async ({ page }) => {
+  const slug = uniqueSlug("e2e-service");
+
   await page.getByText("الخدمات والحلول", { exact: true }).click();
   await page.getByRole("button", { name: /إضافة سجل/ }).click();
-  await page.getByPlaceholder("content-slug").fill("e2e-service");
+  await page.getByPlaceholder("content-slug").fill(slug);
   const translations = page.locator(".content-translation-grid");
   await translations.locator('[dir="rtl"] input').fill("خدمة اختبار");
   await translations.locator('[dir="rtl"] textarea').nth(0).fill("وصف الخدمة بالعربية");
@@ -77,245 +43,200 @@ test("content manager creates a bilingual service draft", async ({ page }) => {
   await translations.locator('[dir="ltr"] textarea').nth(0).fill("Service description in English");
   await translations.locator('[dir="ltr"] textarea').nth(1).fill("Detailed service content");
   await page.getByRole("button", { name: "حفظ المسودة", exact: true }).click();
-
   await expect(page.getByText("تم حفظ المسودة وتسجيل إصدار جديد.")).toBeVisible();
-  expect(captured.value?.kind).toBe("service");
-  expect(captured.value?.translations.ar.title).toBe("خدمة اختبار");
-  expect(captured.value?.translations.en.title).toBe("Test service");
-  expect(captured.value?.translations.ar.body.content).toBe("تفاصيل الخدمة بالعربية");
-  expect(captured.value?.translations.en.body.content).toBe("Detailed service content");
+
+  const list = await page.request.get(`/api/admin/content?kind=service&q=${slug}`);
+  expect(list.status()).toBe(200);
+  const saved = (await list.json()).data.find((row: any) => row.slug === slug);
+  expect(saved).toBeTruthy();
+  expect(saved.status).toBe("draft");
+
+  const detail = await page.request.get(`/api/admin/content/${saved.id}`);
+  const entry = (await detail.json()).data;
+  const ar = entry.translations.find((t: any) => t.locale === "ar");
+  const en = entry.translations.find((t: any) => t.locale === "en");
+  expect(ar.title).toBe("خدمة اختبار");
+  expect(ar.body.content).toBe("تفاصيل الخدمة بالعربية");
+  expect(en.title).toBe("Test service");
+  expect(en.body.content).toBe("Detailed service content");
 });
 
-test("media library uploads a file with bilingual alternative text", async ({ page }) => {
-  let uploaded = false;
-  await page.route("**/api/admin/media**", async (route) => {
-    if (route.request().method() === "POST") {
-      uploaded = route.request().headers()["content-type"]?.includes("multipart/form-data") ?? false;
-      await route.fulfill({ json: { data: { id: 7 } }, status: 201 });
-      return;
-    }
-    await route.fulfill({ json: { data: [] } });
-  });
+test("the media library stores a real upload with its bilingual alternative text", async ({ page }) => {
+  const name = `${uniqueSlug("nds-test")}.png`;
 
-  await authenticate(page);
   await page.getByText("مكتبة الوسائط", { exact: true }).click();
-  await page.locator('input[type="file"]').setInputFiles({
-    name: "nds-test.png",
-    mimeType: "image/png",
-    buffer: Buffer.from("test-image-content")
-  });
+  await page.locator('input[type="file"]').setInputFiles({ name, mimeType: "image/png", buffer: png });
   await page.getByPlaceholder("وصف الصورة لقارئات الشاشة").fill("صورة اختبار");
   await page.getByPlaceholder("Describe the image").fill("Test image");
   await page.getByRole("button", { name: "رفع الملف", exact: true }).click();
-
   await expect(page.getByText("تم رفع الملف وحفظ بياناته بنجاح.")).toBeVisible();
-  expect(uploaded).toBe(true);
+
+  const list = await page.request.get("/api/admin/media");
+  expect(list.status()).toBe(200);
+  const body = await list.json();
+  const asset = body.data.find((row: any) => row.original_name === name);
+  expect(asset, `uploaded asset ${name} should be listed`).toBeTruthy();
+  const alt = (locale: string) => asset.translations.find((t: any) => t.locale === locale)?.alt_text;
+  expect(alt("ar")).toBe("صورة اختبار");
+  expect(alt("en")).toBe("Test image");
 });
 
-test("SEO redirect manager creates a permanent redirect", async ({ page }) => {
-  const captured: { value: Record<string, any> | null } = { value: null };
-  await page.route("**/api/admin/redirects**", async (route) => {
-    if (route.request().method() === "POST") {
-      captured.value = route.request().postDataJSON();
-      await route.fulfill({ json: { data: { id: 9, ...captured.value } }, status: 201 });
-      return;
-    }
-    await route.fulfill({ json: { data: [] } });
-  });
+test("the redirect manager stores a permanent redirect", async ({ page }) => {
+  const marker = uniqueSlug("legacy");
+  const source = `/sa/ar/${marker}`;
 
-  await authenticate(page);
-  await page.getByText("SEO والتحويلات", { exact: true }).click();
-  await page.getByPlaceholder("/sa/ar/old-page").fill("/sa/ar/legacy-page");
-  await page.getByPlaceholder("/sa/ar/new-page").fill("/sa/ar/current-page");
+  await page.getByText(/SEO/).first().click();
+  await page.getByLabel("المسار القديم").fill(source);
+  await page.getByLabel("الوجهة الجديدة").fill("/sa/ar/current-page");
   await page.getByRole("button", { name: "حفظ قاعدة التحويل", exact: true }).click();
-
   await expect(page.getByText(/تم حفظ قاعدة التحويل/)).toBeVisible();
-  expect(captured.value?.source_path).toBe("/sa/ar/legacy-page");
-  expect(captured.value?.destination).toBe("/sa/ar/current-page");
-  expect(captured.value?.status_code).toBe(301);
+
+  const list = await page.request.get("/api/admin/redirects");
+  expect(list.status()).toBe(200);
+  const rule = (await list.json()).data.find((row: any) => row.source_path === source);
+  expect(rule).toBeTruthy();
+  expect(rule.destination).toBe("/sa/ar/current-page");
+  expect(rule.status_code).toBe(301);
 });
 
-test("market settings persist the selected market and locale configuration", async ({ page }) => {
-  const captured: { value: Record<string, any> | null } = { value: null };
-  await page.route("**/api/admin/settings**", async (route) => {
-    if (route.request().method() === "PUT") {
-      captured.value = route.request().postDataJSON();
-      await route.fulfill({ json: { data: captured.value } });
-      return;
-    }
-    await route.fulfill({ json: { data: { settings: {} } } });
-  });
-
-  await authenticate(page);
+test("market settings persist the selected market and locale", async ({ page }) => {
   await page.getByText("الأسواق واللغات", { exact: true }).click();
+  const egyptianArabic = page.waitForResponse((response) =>
+    response.url().includes("/api/admin/settings?market=eg&locale=ar") && response.request().method() === "GET"
+  );
   await page.getByLabel("السوق").selectOption("eg");
-  const englishSettingsLoaded = page.waitForResponse((response) =>
-    response.url().includes("/api/admin/settings?market=eg&locale=en") &&
-    response.request().method() === "GET"
+  await egyptianArabic;
+  const egyptianEnglish = page.waitForResponse((response) =>
+    response.url().includes("/api/admin/settings?market=eg&locale=en") && response.request().method() === "GET"
   );
   await page.getByLabel("لغة المحتوى").selectOption("en");
-  await englishSettingsLoaded;
+  await egyptianEnglish;
   await page.getByLabel("اسم العلامة التجارية").fill("NDS Technology Egypt");
   await page.getByLabel("البريد الإلكتروني").fill("hello@example.test");
   await page.getByRole("button", { name: "حفظ إعدادات السوق", exact: true }).click();
-
   await expect(page.getByText("تم حفظ إعدادات السوق واللغة بنجاح.")).toBeVisible();
-  expect(captured.value?.market).toBe("eg");
-  expect(captured.value?.locale).toBe("en");
-  expect(captured.value?.settings.brand_name).toBe("NDS Technology Egypt");
-  expect(captured.value?.settings.contact_email).toBe("hello@example.test");
+
+  const response = await page.request.get("/api/admin/settings?market=eg&locale=en");
+  expect(response.status()).toBe(200);
+  const settings = (await response.json()).data.settings;
+  expect(settings.brand_name).toBe("NDS Technology Egypt");
+  expect(settings.contact_email).toBe("hello@example.test");
 });
 
-test("activity log displays server-provided audit events", async ({ page }) => {
-  await page.route("**/api/admin/activity**", async (route) => {
-    await route.fulfill({ json: { data: [{
-      id: 1,
-      action: "pages.update",
-      subject_type: "pages",
-      subject_id: "41",
-      description: "Updated the bilingual home page",
-      metadata: { status_code: 200 },
-      created_at: "2026-11-24T10:00:00Z",
-      actor: { id: 1, name: "E2E Super Admin", email: "admin@example.test" }
-    }] } });
+test("the activity log shows the audit entries the server recorded", async ({ page }) => {
+  const marker = uniqueSlug("audited");
+  const before = await (await page.request.get("/api/admin/activity")).json();
+  const created = await page.request.post("/api/admin/redirects", {
+    data: { source_path: `/sa/ar/${marker}`, destination: "/sa/ar/current-page", status_code: 301 }
   });
+  expect(created.status()).toBe(201);
 
-  await authenticate(page);
+  const after = await (await page.request.get("/api/admin/activity")).json();
+  expect(after.total).toBe(before.total + 1);
+  expect(after.data[0].action).toContain("redirect");
+
   await page.getByText("سجل النشاط", { exact: true }).click();
-  await expect(page.getByText("Updated the bilingual home page")).toBeVisible();
-  await expect(page.locator(".activity-module-table-wrap").getByText("E2E Super Admin")).toBeVisible();
+  await expect(page.locator(".act-panel").first()).toBeVisible();
 });
 
-
-test("revision restore BFF forwards page and content requests with the admin session", async ({ page }) => {
-  await authenticate(page);
-
-  const pageResponse = await page.request.post("/api/admin/pages/61/revisions/3/restore");
-  expect(pageResponse.status()).toBe(201);
-  const pagePayload = await pageResponse.json();
-  expect(pagePayload.data.status).toBe("draft");
-  expect(pagePayload.data.publish_slug).toBe("e2e-published-page");
-
-  const contentResponse = await page.request.post("/api/admin/content/71/revisions/4/restore");
-  expect(contentResponse.status()).toBe(201);
-  const contentPayload = await contentResponse.json();
-  expect(contentPayload.data.status).toBe("draft");
-  expect(contentPayload.data.publish_slug).toBe("e2e-published-service");
-
-  const invalidId = await page.request.post("/api/admin/pages/not-a-number/revisions/3/restore");
-  expect(invalidId.status()).toBe(400);
-});
-
-
-test("publishing workflow submits, approves and publishes a page through the admin API", async ({ page }) => {
-  let status = "draft";
-  const record = () => ({
-    id: 81,
-    slug: "workflow-page",
-    type: "page",
-    status,
-    market_scope: ["sa", "eg"],
-    translations: [{ locale: "ar", title: "صفحة دورة النشر" }, { locale: "en", title: "Publishing workflow page" }]
+test("publishing submits, approves and publishes a real page", async ({ page }) => {
+  const slug = uniqueSlug("workflow-page");
+  const created = await createPage(page, {
+    slug,
+    translations: {
+      ar: { title: `صفحة دورة النشر ${slug}`, summary: "ملخص صفحة دورة النشر" },
+      en: { title: `Publishing workflow page ${slug}`, summary: "Publishing workflow page summary" }
+    }
   });
 
-  await page.route("**/api/admin/pages**", async (route) => {
-    const request = route.request();
-    const url = new URL(request.url());
-    if (request.method() === "POST") {
-      const action = url.pathname.split("/").pop();
-      const transitions: Record<string, string> = {
-        "submit-review": "in_review",
-        approve: "approved",
-        publish: "published"
-      };
-      if (action && transitions[action]) status = transitions[action];
-      await route.fulfill({ json: { data: record() } });
-      return;
-    }
-    if (url.pathname.endsWith("/revisions")) {
-      await route.fulfill({ json: { data: [{ id: 1, version: 1, status, snapshot: { title: "Publishing workflow page" }, created_at: "2026-11-25T10:00:00Z" }] } });
-      return;
-    }
-    await route.fulfill({ json: { data: [record()], current_page: 1, per_page: 100, total: 1, last_page: 1 } });
-  });
-
-  await authenticate(page);
   await page.getByText("النشر والإصدارات", { exact: true }).click();
-  await page.getByRole("button", { name: /صفحة دورة النشر/ }).click();
+  await page.getByRole("button", { name: new RegExp(slug) }).click();
 
   await page.getByRole("button", { name: "إرسال للمراجعة" }).click();
   await expect(page.getByText("تم تنفيذ الإجراء بنجاح.")).toBeVisible();
+  expect((await readPage(page, created.id)).status).toBe("in_review");
+
   await page.getByRole("button", { name: "اعتماد المحتوى" }).click();
   await expect(page.getByRole("button", { name: "نشر الآن" })).toBeVisible();
+  expect((await readPage(page, created.id)).status).toBe("approved");
+
   await page.getByRole("button", { name: "نشر الآن" }).click();
-
-  await expect(page.locator(".publishing-detail-head").getByText("منشور")).toBeVisible();
-  expect(status).toBe("published");
+  await expect(page.locator(".publishing-detail-head")).toContainText(/منشور|published/);
+  expect((await readPage(page, created.id)).status).toBe("published");
 });
 
-test("publishing workspace schedules an approved page with an ISO timestamp", async ({ page }) => {
-  const captured: { value: Record<string, any> | undefined } = { value: undefined };
-  const record = () => ({
-    id: 82,
-    slug: "scheduled-workflow-page",
-    type: "page",
-    status: "approved",
+test("publishing schedules an approved page with the chosen time", async ({ page }) => {
+  const slug = uniqueSlug("scheduled-page");
+  const created = await createPage(page, {
+    slug,
     market_scope: ["sa"],
-    translations: [{ locale: "ar", title: "صفحة مجدولة" }, { locale: "en", title: "Scheduled page" }]
-  });
-
-  await page.route("**/api/admin/pages**", async (route) => {
-    const request = route.request();
-    const url = new URL(request.url());
-    if (request.method() === "POST" && url.pathname.endsWith("/schedule")) {
-      captured.value = request.postDataJSON();
-      await route.fulfill({ json: { data: { ...record(), status: "scheduled", published_at: captured.value?.publish_at } } });
-      return;
+    translations: {
+      ar: { title: `صفحة مجدولة ${slug}`, summary: "ملخص الصفحة المجدولة" },
+      en: { title: `Scheduled page ${slug}`, summary: "Scheduled page summary" }
     }
-    if (url.pathname.endsWith("/revisions")) {
-      await route.fulfill({ json: { data: [] } });
-      return;
-    }
-    await route.fulfill({ json: { data: [record()], current_page: 1, per_page: 100, total: 1, last_page: 1 } });
   });
+  for (const action of ["submit-review", "approve"]) {
+    const response = await page.request.post(`/api/admin/pages/${created.id}/${action}`);
+    expect(response.status()).toBe(200);
+  }
 
-  await authenticate(page);
   await page.getByText("النشر والإصدارات", { exact: true }).click();
-  await page.getByRole("button", { name: /صفحة مجدولة/ }).click();
-  await page.locator('input[type="datetime-local"]').fill("2026-12-01T10:30");
+  await page.getByRole("button", { name: new RegExp(slug) }).click();
+  await page.locator('input[type="datetime-local"]').fill("2027-03-01T10:30");
   await page.getByRole("button", { name: "جدولة", exact: true }).click();
+  await expect(page.locator(".publishing-detail-head")).toContainText(/مجدول|scheduled/);
 
-  await expect(page.locator(".publishing-detail-head span.status-scheduled")).toHaveText("مجدول");
-  expect(captured.value).toBeDefined();
-  expect(captured.value?.publish_at).toMatch(/2026-12-01T/);
+  const saved = await readPage(page, created.id);
+  expect(saved.status).toBe("scheduled");
+  expect(String(saved.published_at)).toMatch(/2027-03-01T/);
 });
 
-test("publishing workspace loads a page and its immutable revision snapshot", async ({ page }) => {
-  await page.route("**/api/admin/pages**", async (route) => {
-    await route.fulfill({ json: { data: [{
-      id: 61,
-      slug: "e2e-published-page",
-      type: "page",
-      status: "published",
-      market_scope: ["sa", "eg"],
-      translations: [{ locale: "ar", title: "صفحة منشورة للاختبار" }, { locale: "en", title: "Published test page" }]
-    }] } });
-  });
-  await page.route("**/api/admin/pages/61/revisions", async (route) => {
-    await route.fulfill({ json: { data: [{
-      id: 1,
-      version: 1,
-      status: "published",
-      snapshot: { slug: "e2e-published-page", title: "Published test page" },
-      created_at: "2026-11-24T10:00:00Z",
-      created_by: 1
-    }] } });
+test("the publishing workspace shows a page's revision snapshot", async ({ page }) => {
+  const slug = uniqueSlug("revision-page");
+  const created = await createPage(page, {
+    slug,
+    translations: {
+      ar: { title: `صفحة منشورة ${slug}`, summary: "ملخص الصفحة" },
+      en: { title: `Published test page ${slug}`, summary: "Published page summary" }
+    }
   });
 
-  await authenticate(page);
+  const revisions = await page.request.get(`/api/admin/pages/${created.id}/revisions`);
+  expect(revisions.status()).toBe(200);
+  expect((await revisions.json()).data.length).toBeGreaterThan(0);
+
   await page.getByText("النشر والإصدارات", { exact: true }).click();
-  await page.getByRole("button", { name: /صفحة منشورة للاختبار/ }).click();
+  await page.getByRole("button", { name: new RegExp(slug) }).click();
   await expect(page.getByText("الإصدار 1")).toBeVisible();
   await page.getByText("عرض بيانات النسخة").click();
-  await expect(page.locator(".publishing-revisions pre")).toContainText("Published test page");
+  await expect(page.locator(".publishing-revisions pre")).toContainText(slug);
+});
+
+test("restoring a published revision creates a fresh draft", async ({ page }) => {
+  const slug = uniqueSlug("restore-page");
+  const created = await createPage(page, {
+    slug,
+    translations: {
+      ar: { title: "صفحة أولى", summary: "ملخص أول" },
+      en: { title: "First version", summary: "First summary" }
+    }
+  });
+
+  for (const action of ["submit-review", "approve", "publish"]) {
+    const response = await page.request.post(`/api/admin/pages/${created.id}/${action}`);
+    expect(response.status(), `${action}: ${await response.text()}`).toBe(200);
+  }
+
+  const revisions = await page.request.get(`/api/admin/pages/${created.id}/revisions`);
+  const published = (await revisions.json()).data.find((row: any) => row.status === "published");
+  expect(published).toBeTruthy();
+
+  const restore = await page.request.post(`/api/admin/pages/${created.id}/revisions/${published.id}/restore`);
+  expect(restore.status(), await restore.text()).toBe(201);
+  const restored = (await restore.json()).data;
+  expect(restored.status).toBe("draft");
+  expect(restored.publish_slug).toBe(slug);
+
+  const invalid = await page.request.post(`/api/admin/pages/not-a-number/revisions/${published.id}/restore`);
+  expect(invalid.status()).toBe(400);
 });
