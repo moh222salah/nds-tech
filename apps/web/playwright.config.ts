@@ -4,16 +4,24 @@ const liveBaseURL = process.env.PLAYWRIGHT_BASE_URL;
 
 export default defineConfig({
   testDir: "./e2e",
-  fullyParallel: true,
+  projects: [
+    { name: "setup", testMatch: /auth\.setup\.ts/ },
+    {
+      name: "chromium",
+      dependencies: ["setup"],
+      testIgnore: /auth\.setup\.ts/,
+      use: { ...devices["Desktop Chrome"] }
+    }
+  ],
+  fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 2 : undefined,
+  workers: 1,
   reporter: process.env.CI ? "github" : "list",
   expect: { timeout: 15_000 },
   use: {
     baseURL: liveBaseURL || "http://127.0.0.1:3100",
-    trace: "retain-on-failure",
-    ...devices["Desktop Chrome"]
+    trace: "retain-on-failure"
   },
   ...(liveBaseURL ? {} : {
     webServer: {
