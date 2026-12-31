@@ -86,6 +86,8 @@
   .caption{min-height:190px}
   .nav{gap:8px}
   .ctl{width:36px;height:36px}
+  .nav{flex-wrap:wrap}
+  .steps{order:-1;flex-basis:100%;justify-content:center;flex-wrap:wrap}
   .steps button.on{width:34px}
 }
 @media (prefers-reduced-motion:reduce){
