@@ -4,7 +4,9 @@ import { expect, type Page } from "@playwright/test";
 export const accounts = {
   admin: { email: process.env.E2E_ADMIN_EMAIL ?? "e2e-admin@nds.test", password: process.env.E2E_ADMIN_PASSWORD ?? "e2e-test-password-1234" },
   editor: { email: process.env.E2E_EDITOR_EMAIL ?? "e2e-editor@nds.test", password: process.env.E2E_EDITOR_PASSWORD ?? "e2e-editor-password-1234" },
-  users: { email: process.env.E2E_USERS_EMAIL ?? "e2e-users@nds.test", password: process.env.E2E_USERS_PASSWORD ?? "e2e-users-password-1234" }
+  users: { email: process.env.E2E_USERS_EMAIL ?? "e2e-users@nds.test", password: process.env.E2E_USERS_PASSWORD ?? "e2e-users-password-1234" },
+  mfa: { email: process.env.E2E_MFA_EMAIL ?? "e2e-mfa@nds.test", password: process.env.E2E_MFA_PASSWORD ?? "e2e-mfa-password-1234" },
+  setup: { email: process.env.E2E_SETUP_EMAIL ?? "e2e-setup@nds.test", password: process.env.E2E_SETUP_PASSWORD ?? "e2e-setup-password-1234" }
 };
 
 /** Signs in through the real login form and the real API. */
@@ -13,5 +15,5 @@ export async function signIn(page: Page, account: { email: string; password: str
   await page.locator('input[name="username"]').fill(account.email);
   await page.locator('input[name="password"]').fill(account.password);
   await page.getByRole("button", { name: /تسجيل الدخول/ }).click();
-  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page).toHaveURL(//admin$/);
 }
