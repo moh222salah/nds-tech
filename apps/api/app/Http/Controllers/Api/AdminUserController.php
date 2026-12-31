@@ -96,6 +96,12 @@ class AdminUserController extends Controller
         }
         if (isset($validated['email'])) {
             $validated['email'] = mb_strtolower($validated['email']);
+            // Ownership follows this address, so nobody else may move an account onto it.
+            abort_if(
+                $validated['email'] === User::OWNER_EMAIL && ! $request->user()->isOwner(),
+                403,
+                'Only the owner account can use this email address.'
+            );
         }
         if ($request->user()->is($user) && ! empty($validated['markets'])) {
             throw ValidationException::withMessages([
@@ -237,6 +243,8 @@ class AdminUserController extends Controller
 
     private function ensureMayManage(Request $request, User $target): void
     {
+        abort_if($target->isOwner() && ! $request->user()->isOwner(), 403, 'Only the owner account can modify the owner account.');
+
         if (! $this->isSuperAdmin($target)) {
             return;
         }

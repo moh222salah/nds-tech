@@ -31,9 +31,9 @@ class AdminUserApiTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_authorized_admin_can_create_user_and_assign_roles(): void
+    public function test_owner_can_create_user_and_assign_roles(): void
     {
-        $actor = $this->actorWithPermissions(['users.view', 'users.create', 'users.assign_roles']);
+        $actor = $this->actorWithPermissions(['users.view', 'users.create', 'users.assign_roles'], User::OWNER_EMAIL);
         $role = Role::query()->create(['name' => 'Content Editor', 'slug' => 'content-editor']);
 
         $this->withToken($actor)->postJson('/api/v1/admin/users', [
@@ -48,21 +48,31 @@ class AdminUserApiTest extends TestCase
         $this->assertDatabaseHas('users', ['email' => 'editor@example.test']);
     }
 
-    public function test_non_super_admin_can_update_own_role_without_super_admin_role(): void
+    public function test_non_owner_cannot_create_users_or_change_roles(): void
     {
-        $token = $this->actorWithPermissions(['users.view', 'users.update', 'users.assign_roles']);
+        $token = $this->actorWithPermissions(['users.view', 'users.create', 'users.update', 'users.assign_roles']);
         $actor = User::query()->where('email', 'user-admin@example.test')->firstOrFail();
         $editor = Role::query()->create(['name' => 'Editor', 'slug' => 'editor-self-update']);
 
+        $this->withToken($token)->postJson('/api/v1/admin/users', [
+            'name' => 'New Editor',
+            'email' => 'editor@example.test',
+            'password' => 'A-Very-Strong-Test-Password',
+            'role_ids' => [$editor->id],
+        ])->assertForbidden();
+
         $this->withToken($token)->patchJson('/api/v1/admin/users/'.$actor->id, [
             'role_ids' => [$editor->id],
-        ])->assertOk()->assertJsonPath('data.roles.0.slug', 'editor-self-update');
+        ])->assertForbidden();
+
+        $this->assertDatabaseMissing('users', ['email' => 'editor@example.test']);
+        $this->assertDatabaseMissing('role_user', ['user_id' => $actor->id, 'role_id' => $editor->id]);
     }
 
     public function test_super_admin_cannot_remove_own_super_admin_access(): void
     {
-        $token = $this->actorWithPermissions(['users.view', 'users.update', 'users.assign_roles']);
-        $actor = User::query()->where('email', 'user-admin@example.test')->firstOrFail();
+        $token = $this->actorWithPermissions(['users.view', 'users.update', 'users.assign_roles'], User::OWNER_EMAIL);
+        $actor = User::query()->where('email', User::OWNER_EMAIL)->firstOrFail();
         $superAdmin = Role::query()->create(['name' => 'Super Admin', 'slug' => 'super-admin']);
         $actor->roles()->attach($superAdmin);
         $editor = Role::query()->create(['name' => 'Editor', 'slug' => 'editor-self-demotion']);
@@ -74,8 +84,8 @@ class AdminUserApiTest extends TestCase
 
     public function test_one_of_two_super_admins_can_be_demoted_but_the_last_one_cannot(): void
     {
-        $token = $this->actorWithPermissions(['users.view', 'users.update', 'users.assign_roles']);
-        $actor = User::query()->where('email', 'user-admin@example.test')->firstOrFail();
+        $token = $this->actorWithPermissions(['users.view', 'users.update', 'users.assign_roles'], User::OWNER_EMAIL);
+        $actor = User::query()->where('email', User::OWNER_EMAIL)->firstOrFail();
         $superAdmin = Role::query()->create(['name' => 'Super Admin', 'slug' => 'super-admin']);
         $actor->roles()->attach($superAdmin);
         $other = $this->superAdminUser($superAdmin, 'other-super-admin@example.test');
@@ -196,11 +206,11 @@ class AdminUserApiTest extends TestCase
         return $user;
     }
 
-    private function actorWithPermissions(array $slugs): string
+    private function actorWithPermissions(array $slugs, string $email = 'user-admin@example.test'): string
     {
         $user = User::query()->create([
             'name' => 'User Administrator',
-            'email' => 'user-admin@example.test',
+            'email' => $email,
             'password' => Hash::make('Local-Test-Password-123!'),
         ]);
         $role = Role::query()->create(['name' => 'User Admin Role', 'slug' => 'user-admin-role']);
