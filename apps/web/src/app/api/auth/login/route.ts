@@ -1,6 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ADMIN_SESSION_COOKIE, getApiV1Url, getClientIpHeaders } from "@/lib/admin-session";
 
+/** The production host terminates TLS and reports it in x-forwarded-proto; a plain-HTTP host does not. */
+function isHttps(request: NextRequest): boolean {
+  const forwarded = request.headers.get("x-forwarded-proto");
+  if (forwarded) return forwarded.split(",")[0].trim() === "https";
+
+  try {
+    return new URL(request.url).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 export async function POST(request: NextRequest) {
   const endpoint = getApiV1Url("auth/login");
   if (!endpoint) {
@@ -58,7 +70,9 @@ export async function POST(request: NextRequest) {
       name: ADMIN_SESSION_COOKIE,
       value: payload.access_token,
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      // Secure only when the request itself arrived over HTTPS (the production host terminates TLS);
+      // a plain-HTTP deployment such as staging or CI would otherwise set a cookie the browser drops.
+      secure: isHttps(request),
       sameSite: "lax",
       path: "/",
       maxAge: 60 * 60
