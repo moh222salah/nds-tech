@@ -80,7 +80,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return {
       title: result.data.hero?.seo_title || ndsTitle(result.data.hero?.title || "Home"),
       description: result.data.hero?.seo_description || result.data.hero?.summary,
-      alternates: { canonical: locale === "en" ? "/en" : "/", languages: await getHomeAlternates() },
+      alternates: { canonical: `/${market}/${locale}`, languages: getHomeAlternates() },
       openGraph: {
         type: "website",
         siteName: result.data.brand_name || "NDS Technology",
@@ -169,7 +169,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
               {words.map((word, index) => (
                 <Fragment key={index}>
                   <span className={index >= Math.ceil(words.length / 2) ? home.accentWord : home.word} data-accent={index >= Math.ceil(words.length / 2) ? "" : undefined} style={{ animationDelay: `${index * 70}ms` }}>{word}</span>
-                  {index < words.length - 1 ? (isArabic && index === 1 ? <br /> : " ") : ""}
+                  {index < words.length - 1 ? (isArabic && index === 1 ? (<><br />{" "}</>) : " ") : ""}
                 </Fragment>
               ))}
             </h1>
@@ -178,7 +178,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
                 {mvWords.map((word, index) => (
                   <Fragment key={index}>
                     <span className={index >= Math.ceil(mvWords.length / 2) ? home.accentWord : home.word} data-accent={index >= Math.ceil(mvWords.length / 2) ? "" : undefined} style={{ animationDelay: `${index * 70}ms` }}>{word}</span>
-                    {index < mvWords.length - 1 ? (isArabic && index === 1 ? <br /> : " ") : ""}
+                    {index < mvWords.length - 1 ? (isArabic && index === 1 ? (<><br />{" "}</>) : " ") : ""}
                   </Fragment>
                 ))}
               </h1>
