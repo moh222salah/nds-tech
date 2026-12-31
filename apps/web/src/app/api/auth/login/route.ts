@@ -59,8 +59,11 @@ export async function POST(request: NextRequest) {
     }
 
     if (!response.ok || typeof payload.access_token !== "string") {
+      // A refused login keeps the API's own status and wording, so a throttle reads as a throttle
+      // instead of a generic failure the administrator cannot act on.
+      const upstream = typeof payload.message === "string" ? payload.message.trim() : "";
       return NextResponse.json(
-        { message: response.status === 422 ? "بيانات الدخول غير صحيحة." : "تعذر تسجيل الدخول حاليًا." },
+        { message: response.status === 422 ? "بيانات الدخول غير صحيحة." : upstream || "تعذر تسجيل الدخول حاليًا." },
         { status: response.status === 422 ? 401 : response.status }
       );
     }
