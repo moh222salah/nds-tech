@@ -246,7 +246,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
         </div>
       </section>
       <ContactForm market={market} locale={locale} content={sectionContent(settings, "contact")} />
-      <SiteFooter locale={locale} brand={site.brand_name} settings={settings} footerText={site.footer_text} />
+      <SiteFooter market={market} locale={locale} brand={site.brand_name} settings={settings} footerText={site.footer_text} />
       <HomeMotion />
       <HeroDepth />
       <Tilt3D />
