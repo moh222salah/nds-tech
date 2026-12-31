@@ -135,7 +135,7 @@ export default async function PublicContentDetailPage({ params }: Props) {
         <h2>{locale === "ar" ? "لديك احتياج مشابه؟" : "Have a similar need?"}</h2>
         <a href={`/${market}/${locale}/request-proposal`}>{locale === "ar" ? "اطلب عرض سعر" : "Request a proposal"}</a>
       </section>
-      <SiteFooter locale={locale} brand={site?.brand_name} settings={site?.site_settings} footerText={site?.footer_text} />
+      <SiteFooter market={market} locale={locale} brand={site?.brand_name} settings={site?.site_settings} footerText={site?.footer_text} />
     </main>
   );
 }
