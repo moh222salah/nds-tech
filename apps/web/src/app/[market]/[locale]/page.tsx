@@ -40,7 +40,6 @@ import "./perf-mobile.css";
 import "./hero-fit.css";
 import WhyNds from "./why-nds";
 import { sectionContent } from "@/lib/site-sections";
-import ErpShowcase from "./erp-showcase";
 import ScreensShowcase from "./screens-showcase";
 import { getHomeAlternates, organizationJsonLd } from "@/lib/seo";
 
@@ -213,8 +212,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
       {site.body_content && <section className={styles.detailBody}>{site.body_content}</section>}
       <ImpactNumbers locale={locale} />
       <About locale={locale} content={sectionContent(settings, "about")} />
-      <ErpShowcase market={market} locale={locale} content={sectionContent(settings, "erp")} />
-      <ScreensShowcase locale={locale} />
+      <ScreensShowcase market={market} locale={locale} content={sectionContent(settings, "erp")} />
       <SolutionsGrid market={market} locale={locale} content={sectionContent(settings, "solutions")} />
       <FxLayer />
       <PosSection market={market} locale={locale} content={sectionContent(settings, "pos")} />

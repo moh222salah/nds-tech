@@ -200,8 +200,8 @@ DEFAULTS.faq = {
 const head = (eyebrow: string, title: string, body?: string, items: Item[] = []): Block => ({ eyebrow, title, ...(body !== undefined ? { body } : {}), items });
 
 DEFAULTS.erp = {
-  ar: head("ERPNext · ERP Circle · شاهد النظام وهو يعمل", "حلول ERP لإدارة الموارد", "شاهد وحدات النظام وهي تعمل: اختر وحدة ليعرض الفيديو مسارها خطوة بخطوة."),
-  en: head("ERPNext · ERP Circle · SEE IT IN ACTION", "ERP solutions for resource management", "Watch the system modules at work. Pick a module and the video walks through its flow, step by step.")
+  ar: head("ERPNext · ERP Circle · شاهد النظام وهو يعمل", "حلول ERP لإدارة الموارد", "شاهد وحدات النظام من الداخل: تنقل بين الشاشات واضغط على أي شاشة لتكبيرها."),
+  en: head("ERPNext · ERP Circle · SEE IT IN ACTION", "ERP solutions for resource management", "See the system modules from the inside. Move between the screens and press any one to enlarge it.")
 };
 DEFAULTS.pos = {
   ar: head("نقاط البيع", "نظام نقاط البيع الذي يبيع بسرعة ويحاسب بدقة", "من الكاشير إلى المخزن إلى الحسابات في منظومة واحدة، لكل فروعك.", [

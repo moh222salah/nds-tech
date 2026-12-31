@@ -13,7 +13,7 @@
 .glow{position:absolute;left:50%;top:52%;width:min(900px,90vw);aspect-ratio:2/1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,var(--accent),transparent);opacity:.22;filter:blur(50px);transition:background .6s}
 .spark{position:absolute;left:calc(var(--i)*7.1% + 2%);bottom:calc(8% + var(--i)*29px - var(--i)*var(--i)*1.6px);width:4px;height:4px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);opacity:0;animation:rise 7s ease-in infinite;animation-delay:calc(var(--i)*-1.3s)}
 
-.wrap{position:relative;z-index:1;max-width:var(--wide);margin:0 auto}
+.wrap{position:relative;z-index:1;max-width:var(--wide);margin:0 auto;text-align:center}
 .head{max-width:720px;margin:0 auto;text-align:center}
 .eyebrow{margin:0;color:#e6cd7a;font-size:12px;font-weight:800;letter-spacing:.16em}
 .head h2{margin:14px 0 12px;color:#fff;font-size:clamp(26px,4vw,46px);line-height:1.35}
@@ -43,7 +43,10 @@
 .caption h3{margin:0;color:#fff;font-size:clamp(20px,2.4vw,26px)}
 .caption p{margin:8px 0 14px;color:#b9c8da;font-size:14px;line-height:1.9}
 .caption ul{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0;padding:0;list-style:none}
-.caption li{padding:6px 14px;border-radius:999px;border:1px solid var(--accent);background:#ffffff0d;color:#eef3fa;font-size:12px;font-weight:700}
+.caption li{display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;border:1px solid var(--accent);background:#ffffff0d;color:#eef3fa;font-size:12px;font-weight:700}
+.caption li::before{content:"✓";color:var(--accent);font-weight:800}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:26px;padding:13px 26px;border-radius:999px;background:linear-gradient(135deg,#e6cd7a,#d4af37);color:#0a2342;font-size:14px;font-weight:800;text-decoration:none;box-shadow:0 14px 30px -14px #d4af37cc;transition:translate .2s,box-shadow .2s}
+.cta:hover{translate:0 -2px;box-shadow:0 20px 36px -14px #d4af37}
 
 .nav{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:20px}
 .ctl{flex:0 0 auto;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff3a;background:#ffffff14;color:#fff;cursor:pointer;transition:background .2s,color .2s,scale .2s}
@@ -83,7 +86,8 @@
   .card{top:28px}
   .dots{display:none}
   .bar{height:32px;padding:0 12px}
-  .caption{min-height:190px}
+  .caption{min-height:250px}
+  .caption li{justify-content:center}
   .nav{gap:8px}
   .ctl{width:36px;height:36px}
   .nav{flex-wrap:wrap}
