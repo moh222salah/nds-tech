@@ -168,7 +168,7 @@ export default async function LocalizedContentPage({ params }: Props) {
           </section>
         ))}
       </article>
-      <SiteFooter locale={locale} brand={page.brand_name} settings={page.site_settings as Parameters<typeof SiteFooter>[0]["settings"]} footerText={page.footer_text} />
+      <SiteFooter market={market} locale={locale} brand={page.brand_name} settings={page.site_settings as Parameters<typeof SiteFooter>[0]["settings"]} footerText={page.footer_text} />
     </main>
   );
 }
@@ -195,7 +195,7 @@ function CollectionListing({ market, locale, collection, items, site, title }: N
           </div>
         )}
       </section>
-      <SiteFooter locale={locale} brand={site?.brand_name} settings={site?.site_settings} footerText={site?.footer_text} />
+      <SiteFooter market={market} locale={locale} brand={site?.brand_name} settings={site?.site_settings} footerText={site?.footer_text} />
     </main>
   );
 }
