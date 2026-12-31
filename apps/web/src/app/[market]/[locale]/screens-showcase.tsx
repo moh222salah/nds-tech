@@ -82,7 +82,6 @@ const screens: Screen[] = [
   },
   {
     id: "chat",
-    only: "ar",
     accent: "#f0a04b",
     title: { ar: "تواصل الفريق", en: "Team chat" },
     desc: { ar: "محادثات لحظية فردية وجماعية مرتبطة بتنفيذ المهام.", en: "Instant direct and group chats linked to task work." },
@@ -90,7 +89,6 @@ const screens: Screen[] = [
   },
   {
     id: "tasks",
-    only: "ar",
     accent: "#ff7a7a",
     title: { ar: "مدير التاسكات", en: "Task manager" },
     desc: { ar: "حالة المهام والتسليمات وتدفق المسؤولية بين الفرق.", en: "Task status, handovers and responsibility across teams." },
@@ -256,7 +254,7 @@ export default function ScreensShowcase({ locale }: { locale: LocaleCode }) {
                   <span className={styles.barTitle}>NDS ERP · {screen.title[locale]}</span>
                 </span>
                 <span className={styles.shot}>
-                  <img src={`/images/screens/${locale}/${screen.id}.webp`} alt={screen.title[locale]} loading="lazy" decoding="async" draggable={false} />
+                  <img src={`/images/screens/${locale}/${screen.id}.webp?v=2`} alt={screen.title[locale]} loading="lazy" decoding="async" draggable={false} />
                   <i className={styles.shine} aria-hidden="true" />
                 </span>
               </button>
@@ -293,7 +291,7 @@ export default function ScreensShowcase({ locale }: { locale: LocaleCode }) {
       </div>
 
       <dialog ref={dialogRef} className={styles.zoom} onClose={() => setZoomed(false)} onClick={() => dialogRef.current?.close()} aria-label={active.title[locale]}>
-        {zoomed && <img src={`/images/screens/${locale}/${active.id}.webp`} alt={active.title[locale]} />}
+        {zoomed && <img src={`/images/screens/${locale}/${active.id}.webp?v=2`} alt={active.title[locale]} />}
         <button type="button" className={styles.ctl} aria-label={t.close}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
