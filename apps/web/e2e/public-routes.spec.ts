@@ -195,21 +195,29 @@ test("the ERP section shows the system screens and enlarges one on demand", asyn
 test("proposal request walks three steps and submits one real inquiry", async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto("/eg/en/request-proposal");
-  await expect(page).toHaveURL(/\/eg\/en\?quote=1$/);
-  const form = page.getByRole("dialog").or(page.locator("form")).first();
-  await form.getByLabel("Solution").selectOption("ERP systems");
-  await form.getByRole("button", { name: "Next" }).click();
-  await form.getByLabel("Sector").selectOption("Manufacturing");
-  await form.getByLabel("Company size").selectOption("11–50");
-  await form.getByRole("button", { name: "Next" }).click();
-  await form.getByLabel("Full name").fill("E2E Visitor");
-  await form.getByLabel("Email address").fill("e2e-visitor@example.test");
-  await form.getByLabel("Project details").fill("We need help planning an ERP rollout.");
-  await form.getByRole("checkbox").check();
+  // The old address redirects into the site and opens the quote window, which then clears
+  // ?quote from the URL on purpose; the window is the result, not the address.
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible({ timeout: 30_000 });
+
+  // Step 1: what they are looking for.
+  await dialog.locator('input[name="service_interest"]').first().check();
+  await dialog.getByRole("button", { name: /Next/ }).click();
+
+  // Step 2: sector and company size.
+  await dialog.locator('input[name="sector"]').first().check();
+  await dialog.locator('input[name="size"]').first().check();
+  await dialog.getByRole("button", { name: /Next/ }).click();
+
+  // Step 3: the details, sent to the real API.
+  await dialog.getByLabel("Full name").fill("E2E Visitor");
+  await dialog.getByLabel("Email address").fill("e2e-visitor@example.test");
+  await dialog.getByLabel("Project details").fill("We need help planning an ERP rollout.");
+  await dialog.getByRole("checkbox").last().check();
   const [request, response] = await Promise.all([
     page.waitForRequest((item) => item.url().includes("/api/contact") && item.method() === "POST"),
     page.waitForResponse((item) => item.url().includes("/api/contact")),
-    page.getByRole("button", { name: "Send request" }).click()
+    dialog.locator('button[type="submit"]').click()
   ]);
 
   expect(response.status()).toBe(201);
@@ -262,7 +270,8 @@ test("phones get a bottom bar that follows the section and opens all sections", 
   await page.keyboard.press("Escape");
   await expect(sheet).toBeHidden();
   await bar.getByRole("link", { name: "Proposal" }).click();
-  await expect(page).toHaveURL(/\/sa\/en(\/request-proposal|\?quote=1)$/);
+  // The proposal address opens the quote window and the window clears ?quote from the URL.
+  await expect(page.getByRole("dialog")).toBeVisible();
 });
 
 test("the bottom bar stays off wide screens and the admin", async ({ page }) => {
