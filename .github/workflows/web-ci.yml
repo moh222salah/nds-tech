@@ -77,6 +77,11 @@ jobs:
           E2E_EDITOR_PASSWORD: e2e-editor-password-1234
           E2E_USERS_EMAIL: e2e-users@nds.test
           E2E_USERS_PASSWORD: e2e-users-password-1234
+          E2E_MFA_EMAIL: e2e-mfa@nds.test
+          E2E_MFA_PASSWORD: e2e-mfa-password-1234
+          E2E_MFA_SECRET: JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP
+          E2E_SETUP_EMAIL: e2e-setup@nds.test
+          E2E_SETUP_PASSWORD: e2e-setup-password-1234
         run: |
           cp .env.example .env
           php artisan key:generate --force
@@ -117,6 +122,12 @@ jobs:
       - name: Run browser end-to-end tests against the real API and database
         working-directory: apps/web
         env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: "5432"
+          DB_DATABASE: nds_tech_test
+          DB_USERNAME: nds
+          DB_PASSWORD: ci-only-not-a-secret
           E2E_PHP: php
           E2E_ADMIN_EMAIL: e2e-admin@nds.test
           E2E_ADMIN_PASSWORD: e2e-test-password-1234
@@ -124,4 +135,9 @@ jobs:
           E2E_EDITOR_PASSWORD: e2e-editor-password-1234
           E2E_USERS_EMAIL: e2e-users@nds.test
           E2E_USERS_PASSWORD: e2e-users-password-1234
+          E2E_MFA_EMAIL: e2e-mfa@nds.test
+          E2E_MFA_PASSWORD: e2e-mfa-password-1234
+          E2E_MFA_SECRET: JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP
+          E2E_SETUP_EMAIL: e2e-setup@nds.test
+          E2E_SETUP_PASSWORD: e2e-setup-password-1234
         run: npm run test:e2e
