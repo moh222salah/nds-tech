@@ -16,4 +16,5 @@ export async function signIn(page: Page, account: { email: string; password: str
   await page.locator('input[name="password"]').fill(account.password);
   await page.getByRole("button", { name: /تسجيل الدخول/ }).click();
   await expect(page).toHaveURL(//admin$/);
+  await expect(page.locator("h1")).toContainText("نظرة عامة");
 }
