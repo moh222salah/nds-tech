@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import "./fonts.css";
 import "./globals.css";
 import { themeScript } from "@/lib/theme";
@@ -49,15 +48,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const requestHeaders = await headers();
   const brand = await getBrand();
-  const locale = requestHeaders.get("x-nds-locale") === "ar" ? "ar" : "en";
-  const direction = locale === "ar" ? "rtl" : "ltr";
 
+  // The shell is identical for every route so public pages can be generated once and cached; the
+  // pre-paint script sets lang and dir from the path, and each page marks its own language on <main>.
   return (
-    <html lang={locale} dir={direction} suppressHydrationWarning>
+    <html lang="en" dir="ltr" suppressHydrationWarning>
       <head>
-        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href={locale === "ar" ? "/fonts/alexandria-arabic-wght-normal.woff2" : "/fonts/manrope-latin-wght-normal.woff2"} />
+        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/manrope-latin-wght-normal.woff2" />
+        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/alexandria-arabic-wght-normal.woff2" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {brand ? <style dangerouslySetInnerHTML={{ __html: `:root{--nds-logo-mask:url("${logoMask(brand)}")}` }} /> : null}
       </head>
