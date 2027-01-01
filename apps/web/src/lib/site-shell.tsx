@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
-import "./fonts.css";
-import "./globals.css";
+import "@/app/fonts.css";
+import "@/app/globals.css";
 import { themeScript } from "@/lib/theme";
 import { getBrand } from "@/lib/brand";
 import { BrandProvider } from "@/lib/brand-react";
@@ -10,7 +9,7 @@ import { brandFile, logoMask } from "@/lib/brand-shared";
 const TITLE = "NDS Technology | Digital Solutions";
 const DESCRIPTION = "Technology, software and digital transformation solutions across Saudi Arabia and Egypt.";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function siteMetadata(): Promise<Metadata> {
   const brand = await getBrand();
   const share = brand ? brandFile(`og-${brand.v}.png`) : null;
   return {
@@ -48,20 +47,27 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const requestHeaders = await headers();
-  const brand = await getBrand();
-  const locale = requestHeaders.get("x-nds-locale") === "ar" ? "ar" : "en";
-  const direction = locale === "ar" ? "rtl" : "ltr";
+type ShellProps = {
+  lang: "ar" | "en";
+  dir: "rtl" | "ltr";
+  children: React.ReactNode;
+};
 
+/** The document shell both root layouts share. lang and dir are decided by the layout that owns the
+ *  document, so the served HTML carries the right language and direction before any script runs. */
+export async function SiteShell({ lang, dir, children }: ShellProps) {
+  const brand = await getBrand();
   return (
-    <html lang={locale} dir={direction} suppressHydrationWarning>
+    <html lang={lang} dir={dir} suppressHydrationWarning>
       <head>
-        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href={locale === "ar" ? "/fonts/alexandria-arabic-wght-normal.woff2" : "/fonts/manrope-latin-wght-normal.woff2"} />
+        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/manrope-latin-wght-normal.woff2" />
+        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/alexandria-arabic-wght-normal.woff2" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {brand ? <style dangerouslySetInnerHTML={{ __html: `:root{--nds-logo-mask:url("${logoMask(brand)}")}` }} /> : null}
       </head>
-      <body><BrandProvider brand={brand}>{children}</BrandProvider></body>
+      <body>
+        <BrandProvider brand={brand}>{children}</BrandProvider>
+      </body>
     </html>
   );
 }

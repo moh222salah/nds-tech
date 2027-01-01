@@ -106,6 +106,11 @@ export default function PublishingModule({ permissions }: { permissions: string[
         throw new Error(errors ?? tr("تعذر تنفيذ الإجراء."));
       }
       setNotice(tr("تم تنفيذ الإجراء بنجاح."));
+      // Publishing changes what the public site shows; ask the server to regenerate it now rather
+      // than leaving the visitor on a copy up to a minute old.
+      if (action === "publish" || action === "schedule" || action === "unschedule" || action === "archive") {
+        void fetch("/api/revalidate", { method: "POST" });
+      }
       await loadPages(false);
       if (payload.data) await loadRevisions(payload.data as PageRecord);
     } catch (error) {
