@@ -1,39 +1,38 @@
 import { expect, test } from "@playwright/test";
+import { accounts, signIn } from "./accounts";
+import { totp } from "./totp";
 
-test("login asks for a verification code and rejects a wrong one", async ({ page }) => {
+const mfaSecret = process.env.E2E_MFA_SECRET ?? "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
+
+test("a two-step account is asked for its code, rejects a wrong one and accepts the real one", async ({ page }) => {
   await page.goto("/admin/login");
-  await page.getByLabel("البريد الإلكتروني").fill("admin@example.test");
-  await page.getByLabel("كلمة المرور").fill("a-test-password");
+  await page.locator('input[name="username"]').fill(accounts.mfa.email);
+  await page.locator('input[name="password"]').fill(accounts.mfa.password);
   await page.getByRole("button", { name: /تسجيل الدخول/ }).click();
 
   const code = page.getByLabel("رمز التحقق أو رمز الاسترداد");
   await expect(code).toBeVisible();
   await code.fill("000000");
-  await page.getByRole("button", { name: /تسجيل الدخول/ }).click();
+  await page.getByRole("button", { name: "تأكيد الرمز" }).click();
   await expect(page.locator("form").getByRole("alert")).toContainText("رمز التحقق غير صحيح");
 
-  await code.fill("123456");
-  await page.getByRole("button", { name: /تسجيل الدخول/ }).click();
+  await code.fill(totp(mfaSecret));
+  await page.getByRole("button", { name: "تأكيد الرمز" }).click();
   await expect(page).toHaveURL(/\/admin$/);
 });
 
-test("an administrator can turn on two-step verification and sees recovery codes once", async ({ page, context }) => {
-  await context.addCookies([{
-    name: "nds_admin_session",
-    value: "e2e-content-manager-token",
-    domain: "127.0.0.1",
-    path: "/",
-    httpOnly: true,
-    secure: false,
-    sameSite: "Lax"
-  }]);
-  await page.goto("/admin");
+test("an administrator turns on two-step verification and sees the recovery codes once", async ({ page }) => {
+  await signIn(page, accounts.setup);
   await page.getByRole("button", { name: "أمان الحساب" }).click();
-  await page.getByLabel("كلمة المرور الحالية").fill("a-test-password");
-  await page.getByRole("button", { name: "بدء الإعداد" }).click();
-  await expect(page.getByRole("img", { name: /رمز QR/ })).toBeVisible();
-  await expect(page.getByText("E2ESECRET")).toBeVisible();
-  await page.getByLabel("رمز التحقق").fill("123456");
-  await page.getByRole("button", { name: "تأكيد التفعيل" }).click();
-  await expect(page.getByText("aaaaaaaaaa-bbbbbbbbbb")).toBeVisible();
+
+  const mfaForm = page.locator("form").filter({ hasText: /TOTP/ });
+  await mfaForm.getByLabel("كلمة المرور الحالية").fill(accounts.setup.password);
+  await mfaForm.getByRole("button", { name: "بدء الإعداد" }).click();
+
+  const setupKey = (await page.locator(".sec-code").innerText()).trim();
+  expect(setupKey.length).toBeGreaterThan(15);
+
+  await mfaForm.getByLabel("رمز التحقق", { exact: true }).fill(totp(setupKey));
+  await mfaForm.getByRole("button", { name: "تأكيد التفعيل" }).click();
+  await expect(page.getByText("تم تفعيل التحقق بخطوتين. احفظ رموز الاسترداد الآن.")).toBeVisible();
 });

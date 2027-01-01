@@ -66,11 +66,12 @@ class TrialApiTest extends TestCase
         $this->assertDatabaseCount('contact_leads', 0);
     }
 
-    public function test_second_registration_with_the_same_email_creates_nothing_new(): void
+    public function test_second_registration_with_the_same_email_is_rejected_and_creates_nothing_new(): void
     {
         Mail::fake();
         $this->postJson('/api/v1/public/trials', $this->form)->assertAccepted();
-        $this->postJson('/api/v1/public/trials', array_merge($this->form, ['company' => 'Another Co']))->assertAccepted();
+        $this->postJson('/api/v1/public/trials', array_merge($this->form, ['company' => 'Another Co']))
+            ->assertUnprocessable()->assertJsonPath('message', 'email_exists');
 
         $this->assertDatabaseCount('trials', 1);
         $this->assertSame(1, ContactLead::query()->count());

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ndsTitle } from "@/lib/page-title";
 import { notFound } from "next/navigation";
 import { getPublicContent, getPublicSite } from "@/lib/content-api";
+import { getStaticAlternates } from "@/lib/seo";
 import styles from "../page.module.css";
 import HomeHeader from "../home-header";
 import SiteFooter from "../site-footer";
@@ -99,7 +100,7 @@ async function resolveListing(params: Props["params"]) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const listing = await resolveListing(params);
   if (listing) {
-    const path = (listing.locale === "en" ? "/en" : "") + "/" + listing.collection;
+    const path = `/${listing.market}/${listing.locale}/${listing.collection}`;
     const title = listing.title + " | " + (listing.site?.brand_name || "NDS Technology");
     return {
       title: ndsTitle(listing.title),
@@ -115,12 +116,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: resolved.page.seo_title || ndsTitle(resolved.page.title),
     description: resolved.page.seo_description || resolved.page.summary || undefined,
-    alternates: { canonical: (resolved.locale === "en" ? "/en" : "") + "/" + resolved.page.slug, languages: { ar: "/" + resolved.page.slug, en: "/en/" + resolved.page.slug } },
+    alternates: { canonical: `/${resolved.market}/${resolved.locale}/${resolved.page.slug}`, languages: getStaticAlternates(`/${resolved.page.slug}`) },
     openGraph: {
       type: "website",
       siteName: resolved.page.brand_name || "NDS Technology",
       locale: resolved.locale === "ar" ? "ar_AR" : "en_US",
-      url: (resolved.locale === "en" ? "/en" : "") + "/" + resolved.page.slug,
+      url: `/${resolved.market}/${resolved.locale}/${resolved.page.slug}`,
       title: resolved.page.seo_title || resolved.page.title,
       description: resolved.page.seo_description || resolved.page.summary || undefined
     },
@@ -167,7 +168,7 @@ export default async function LocalizedContentPage({ params }: Props) {
           </section>
         ))}
       </article>
-      <SiteFooter locale={locale} brand={page.brand_name} settings={page.site_settings as Parameters<typeof SiteFooter>[0]["settings"]} footerText={page.footer_text} />
+      <SiteFooter market={market} locale={locale} brand={page.brand_name} settings={page.site_settings as Parameters<typeof SiteFooter>[0]["settings"]} footerText={page.footer_text} />
     </main>
   );
 }
@@ -194,7 +195,7 @@ function CollectionListing({ market, locale, collection, items, site, title }: N
           </div>
         )}
       </section>
-      <SiteFooter locale={locale} brand={site?.brand_name} settings={site?.site_settings} footerText={site?.footer_text} />
+      <SiteFooter market={market} locale={locale} brand={site?.brand_name} settings={site?.site_settings} footerText={site?.footer_text} />
     </main>
   );
 }
